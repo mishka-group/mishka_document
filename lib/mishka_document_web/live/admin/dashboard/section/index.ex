@@ -6,12 +6,15 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
   @moduledoc false
   use MishkaCmsCore.ExtensionLiveView
 
+  on_mount MishkaCmsCore.Accounts.AdminSite
+
   # Tells an agent receipt this page received the broadcast of the row it is about.
   on_mount MishkaCmsCore.Agent.UiObserver
 
   alias MishkaCmsCore.Accounts.Checks.AccessPermissions
   alias MishkaCmsCore.Accounts.User
   alias MishkaCmsCore.Localized
+  alias MishkaCmsCoreWeb.Live.Admin.Components.SearchPicker
   alias MishkaCmsCoreWeb.Templates.CardChrome
   alias MishkaCmsCoreWeb.Templates.VersionHistory
   alias MishkaDocumentWeb.AdminActions
@@ -1143,6 +1146,69 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
     |> Ash.Query.filter(id: id)
     |> Ash.read_one(tenant: site_id, actor: user)
   end
+
+  # A PAGE OF THE WORKSPACE'S VERSIONS for the version picker, newest first, whose number or name
+  # holds `search`, read as the admin: a master's on any site, a site user's on their own.
+  defp version_page(user, workspace_id, search, offset, limit) do
+    user
+    |> versions_of(workspace_id)
+    |> version_named(String.downcase(search))
+    |> Ash.Query.sort(inserted_at: :desc, id: :desc)
+    |> Ash.read(page: [limit: limit, offset: offset])
+    |> case do
+      {:ok, %{results: versions, more?: more?}} ->
+        {:ok, {Enum.map(versions, &%{id: &1.id, label: version_label(&1)}), more?}}
+
+      {:error, _reason} = error ->
+        error
+    end
+  end
+
+  defp versions_of(%User{site_id: nil} = user, workspace_id) do
+    Ash.Query.for_read(
+      MishkaDocument.WorkspaceVersion,
+      :master_by_workspace,
+      %{workspace_id: workspace_id},
+      actor: user
+    )
+  end
+
+  defp versions_of(%User{site_id: site_id} = user, workspace_id) do
+    Ash.Query.for_read(
+      MishkaDocument.WorkspaceVersion,
+      :by_workspace,
+      %{workspace_id: workspace_id},
+      actor: user,
+      tenant: site_id
+    )
+  end
+
+  defp version_named(query, ""), do: query
+
+  defp version_named(query, words) do
+    Ash.Query.filter(
+      query,
+      contains(string_downcase(version_number), ^words) or
+        contains(string_downcase(version_name), ^words)
+    )
+  end
+
+  # How a version reads in the version picker: its number, its name, and where it stands.
+  defp version_label(nil), do: nil
+
+  defp version_label(version) do
+    [
+      "v#{version.version_number}",
+      version.version_name && "- #{version.version_name}",
+      version_standing(version)
+    ]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join(" ")
+  end
+
+  defp version_standing(%{is_latest_for_version: true}), do: gettext("(latest)")
+  defp version_standing(%{status: :stable}), do: gettext("(stable)")
+  defp version_standing(%{status: status}), do: "(#{version_status_label(status)})"
 
   defp find_default_version([]), do: nil
 

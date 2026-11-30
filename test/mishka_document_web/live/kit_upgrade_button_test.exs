@@ -149,7 +149,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/document")
 
-      view |> form("#document-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(
                view,
@@ -180,7 +180,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/document")
 
-      view |> form("#document-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
       html = view |> element("#document-kit-upgrade-safe") |> render_click()
 
       assert html =~ "Updated #{@components} components"
@@ -191,7 +191,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
       end
 
       html =
-        view |> form("#document-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+        view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert html =~ "up to date"
       refute has_element?(view, "#document-kit-upgrade-safe")
@@ -213,7 +213,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/document")
 
-      view |> form("#document-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(view, "#document-kit-upgrade-choice-0", "doc-sidebar")
 
@@ -261,7 +261,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/document")
 
-      view |> form("#document-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
       assert has_element?(view, "#document-kit-upgrade-pages-behind-0", "/:lang/docs")
       assert drafts(site, aged) == []
@@ -369,7 +369,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
       close(view)
     end
 
-    # ONE PICKER FOR BOTH HALVES. The Repair button has no select of its own, so a master who reads
+    # ONE PICKER FOR BOTH HALVES. The Repair button has no picker of its own, so a master who reads
     # one site's standings and presses Repair must write to that site and not to the one the
     # dashboard opened on.
     test "hands Repair the site whose standings are on screen", %{conn: conn} do
@@ -377,7 +377,15 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/document")
 
-      view |> form("#document-kit-upgrade-form", %{"site_id" => other.id}) |> render_change()
+      view |> element("#document-kit-upgrade-site-button") |> render_click()
+      render_async(view)
+
+      view
+      |> element("#document-kit-upgrade-site-search")
+      |> render_keyup(%{"value" => other.name})
+
+      render_async(view)
+      view |> element("#document-kit-upgrade-site-option-#{other.id}") |> render_click()
 
       assert has_element?(
                view,
@@ -450,7 +458,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       {:ok, view, _html} = live(conn, "/admin/dashboard/document")
 
-      html = view |> form("#document-provision-form", %{"site_id" => site.id}) |> render_submit()
+      html = view |> form("#document-provision-form") |> render_submit(%{"site_id" => site.id})
 
       assert html =~ "Added"
       assert length(components(site)) == @components
@@ -503,7 +511,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
       # by design, and a test that swept them in would be asserting the opposite of the point.
       before = MapSet.new(component_versions(site), & &1.id)
 
-      view |> form("#document-kit-upgrade-form", %{"site_id" => site.id}) |> render_submit()
+      view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
       view |> element("#document-kit-upgrade-safe") |> render_click()
 
       written = Enum.reject(component_versions(site), &MapSet.member?(before, &1.id))
