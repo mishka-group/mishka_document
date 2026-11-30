@@ -88,8 +88,10 @@ defmodule MishkaDocumentWeb.Test.AdminSiteTest do
   } do
     {:ok, view, _html} = live(conn, @home)
 
-    assert has_element?(view, ~s(#document-kit-upgrade-site option[selected][value="#{home.id}"]))
-    assert has_element?(view, ~s(#document-kit-upgrade-site option[value="#{other.id}"]))
+    assert has_element?(view, ~s(#document-kit-upgrade-site[data-value="#{home.id}"]))
+    view |> element("#document-kit-upgrade-site-button") |> render_click()
+    render_async(view)
+    assert has_element?(view, "#document-kit-upgrade-site-option-#{other.id}", other.name)
 
     :ok = AdminSite.keep(master, other.id)
     {:ok, view, _html} = live(conn, @home)
