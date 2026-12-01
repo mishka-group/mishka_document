@@ -47,6 +47,27 @@ defmodule MishkaDocument.Test.TenantSiteFilterTest do
       |> Ash.create!()
     end
 
+    describe "the site column" do
+      test "an event keeps the site its metadata names, and the Activity log reads a record's events by it" do
+        site = create_site!()
+        other = create_site!()
+        event = create_event_for_site!(site.id, title: "Kept")
+        create_event_for_site!(other.id, title: "Elsewhere")
+
+        assert event.site_id == site.id
+
+        story =
+          MishkaCmsCore.Activity.Query.page(%{site_id: site.id, about_id: event.record_id})
+
+        assert [%{source_id: record_id, site_id: site_id}] = story
+        assert record_id == event.record_id
+        assert site_id == site.id
+
+        assert MishkaCmsCore.Activity.Query.page(%{site_id: other.id, about_id: event.record_id}) ==
+                 []
+      end
+    end
+
     describe "master user (site_id: nil)" do
       test "sees all events regardless of site" do
         site1 = create_site!()

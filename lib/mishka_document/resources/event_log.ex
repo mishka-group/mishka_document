@@ -22,8 +22,10 @@ defmodule MishkaDocument.EventLog do
   destroy row by, the day marks (`MishkaDocument.Resources.Helpers.DayMarks`) and `:occurred_at`.
 
   Tenant scoping is `MishkaDocument.Resources.Helpers.TenantSiteFilter`'s, on the `:table_read` list
-  and `:table_get` single-row reads both roles use — `site_id` lives in JSONB, so Ash multitenancy
-  cannot apply.
+  and `:table_get` single-row reads both roles use. Each event keeps its site in the `site_id`
+  column, copied when it is written from the site the action named in its metadata or input
+  (`MishkaDocument.Resources.Changes.EventSite`), so a site's events, and one record's (`record_id`),
+  are read through an index, here and in the CMS's Activity log.
 
   Every read needs one of the two document areas, `admin:<dashboard|api>:document:workspace` or
   `admin:<dashboard|api>:document:section`, and returns only the events of the records that area
@@ -80,6 +82,8 @@ defmodule MishkaDocument.EventLog do
 
     custom_indexes do
       index [:occurred_at]
+      index [:site_id, :occurred_at]
+      index [:record_id, :occurred_at]
 
       index [:resource, "(record_id::text)"],
         name: "mishka_document_event_logs_resource_record_text_index"
@@ -315,19 +319,7 @@ defmodule MishkaDocument.EventLog do
               true
 
             %{site_id: site_id} when is_binary(site_id) ->
-              event_site =
-                cond do
-                  is_map(record.metadata) && Map.has_key?(record.metadata, "site_id") ->
-                    record.metadata["site_id"]
-
-                  is_map(record.data) && Map.has_key?(record.data, "site_id") ->
-                    record.data["site_id"]
-
-                  true ->
-                    nil
-                end
-
-              event_site == site_id
+              record.site_id == site_id
 
             _ ->
               false
@@ -376,10 +368,7 @@ defmodule MishkaDocument.EventLog do
       prepare build(sort: [occurred_at: :desc])
       pagination offset?: true, default_limit: 10, countable: true
 
-      filter expr(
-               fragment("(?->>'site_id') = ?::text", metadata, ^arg(:site_id)) or
-                 fragment("(?->>'site_id') = ?::text", data, ^arg(:site_id))
-             )
+      filter expr(site_id == ^arg(:site_id))
     end
 
     read :table_read do
@@ -414,10 +403,7 @@ defmodule MishkaDocument.EventLog do
     policy action_type(:read) do
       authorize_if actor_attribute_equals(:site_id, nil)
 
-      authorize_if expr(
-                     fragment("(?->>'site_id') = ?::text", metadata, ^actor(:site_id)) or
-                       fragment("(?->>'site_id') = ?::text", data, ^actor(:site_id))
-                   )
+      authorize_if expr(site_id == ^actor(:site_id))
     end
 
     # An event is read by the area of the record it is about (`logged/1`).
@@ -455,6 +441,8 @@ defmodule MishkaDocument.EventLog do
   end
 
   changes do
+    change MishkaDocument.Resources.Changes.EventSite, on: [:create]
+
     change after_action(fn _changeset, record, _context ->
              record_with_actor = Ash.load!(record, [:actor], authorize?: false)
 
@@ -472,6 +460,13 @@ defmodule MishkaDocument.EventLog do
              {:ok, record}
            end),
            on: [:create]
+  end
+
+  attributes do
+    attribute :site_id, :uuid do
+      public? true
+      description "The site the event belongs to, nil for one of no site; copied from its metadata or input when it is written."
+    end
   end
 
   relationships do
