@@ -381,8 +381,8 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
       render_async(view)
 
       view
-      |> element("#document-kit-upgrade-site-search")
-      |> render_keyup(%{"value" => other.name})
+      |> with_target("#document-kit-upgrade-site")
+      |> render_change("search", %{"query" => other.name})
 
       render_async(view)
       view |> element("#document-kit-upgrade-site-option-#{other.id}") |> render_click()

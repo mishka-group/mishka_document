@@ -21,7 +21,8 @@ defmodule MishkaDocument.Resources.Changes.EventSite do
     Ash.Changeset.force_change_attribute(changeset, :site_id, site_id)
   end
 
-  defp site_of(%{} = map), do: uuid(Map.get(map, :site_id) || Map.get(map, "site_id"))
+  defp site_of(%{site_id: site_id}) when not is_nil(site_id), do: uuid(site_id)
+  defp site_of(%{"site_id" => site_id}), do: uuid(site_id)
   defp site_of(_none), do: nil
 
   defp uuid(value) when is_binary(value) do

@@ -474,6 +474,11 @@ defmodule MishkaDocumentWeb.Test.WorkspaceVersionCloneTest do
 
       view |> form(@form, clone: %{version_number: "2.0.0"}) |> render_submit()
       render_async(view, 10_000)
+
+      # The new version is heard on each topic the page follows, and each asks the table to read
+      # its rows again. The table reads once at a time: the first ask runs, the later ones wait
+      # behind it as one read that starts when it answers, and only that read is drawn.
+      render_async(view, 5_000)
       render_async(view, 5_000)
 
       assert confirm_of(view, delete_button(grandchild)) =~
