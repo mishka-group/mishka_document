@@ -5,7 +5,7 @@
 defmodule MishkaDocument.MixProject do
   use Mix.Project
 
-  @version "0.0.4"
+  @version "0.0.5"
   @source_url "https://github.com/mishka-group/mishka_document"
 
   def project do
@@ -82,7 +82,7 @@ defmodule MishkaDocument.MixProject do
       {:ash_postgres, "~> 2.15"},
       {:ash_json_api, "~> 1.7"},
       {:ash_phoenix, "~> 2.3"},
-      {:ash, "~> 3.37"},
+      {:ash, "~> 3.39 and >= 3.39.1"},
       {:html_sanitize_ex, "~> 1.5"},
       {:makeup, "~> 1.2"},
       {:makeup_elixir, "~> 1.0"},
