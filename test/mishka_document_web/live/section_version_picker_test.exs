@@ -118,7 +118,7 @@ defmodule MishkaDocumentWeb.Test.SectionVersionPickerTest do
     assert length(drawn(view)) == 12
     refute has_element?(view, "#section-version-more")
 
-    view |> element("#section-version-search") |> render_keyup(%{"value" => "release 17"})
+    view |> with_target("#section-version") |> render_change("search", %{"query" => "release 17"})
     render_async(view, @await)
     picked = Enum.find(versions, &(&1.version_number == "17.0.0"))
     assert drawn(view) == ["section-version-option-#{picked.id}"]
@@ -136,7 +136,11 @@ defmodule MishkaDocumentWeb.Test.SectionVersionPickerTest do
 
     view |> element("#section-version-button") |> render_click()
     render_async(view, @await)
-    view |> element("#section-version-search") |> render_keyup(%{"value" => "no such release"})
+
+    view
+    |> with_target("#section-version")
+    |> render_change("search", %{"query" => "no such release"})
+
     render_async(view, @await)
 
     assert drawn(view) == []
