@@ -465,6 +465,7 @@ defmodule MishkaDocument.EventLog do
   attributes do
     attribute :site_id, :uuid do
       public? true
+
       description "The site the event belongs to, nil for one of no site; copied from its metadata or input when it is written."
     end
   end
