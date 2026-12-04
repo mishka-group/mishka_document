@@ -391,6 +391,9 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
 
       assert_adds_into_page_version(view, ctx, :save)
 
+      # A saved section starts the form over: it reads again before it draws the new empty form.
+      render_async(view, @await)
+
       assert has_element?(view, hidden(form, :site_id, ctx.site.id))
       assert has_element?(view, "#{picker(form, :site_id)} input[name=_search_site_id][disabled]")
     end
