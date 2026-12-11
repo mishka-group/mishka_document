@@ -19,42 +19,47 @@ defmodule MishkaDocument.OpenToActorTest do
   """
   use MishkaDocument.DataCase, async: false
 
+  import ExUnitProperties
+  import StreamData
+
   require Ash.Query
 
   alias MishkaCmsCore.Accounts.Checks.AccessPermissions
   alias MishkaDocument.{Section, Workspace, WorkspaceVersion, WorkspaceVersionLineage}
 
   @moduletag :unit
+  @moduletag :property
 
   # Segments the random names are made of: the surfaces the checker treats apart, and a few areas.
   @segments ~w(admin dashboard api blog post document section x y)
 
+  # How a forest is damaged, one forest of each in a draw.
+  @damages [:foreign_parent, :loop, :archived_parent]
+
   describe "the statement answers as AccessPermissions does" do
-    setup do
-      :rand.seed(:exsss, {17, 29, 31})
-      site = create_site!()
+    property "for documents, versions, clone records and pages, by list and a page at a time" do
+      check all(
+              locks <- locks_gen(36),
+              held <- readers_gen(15),
+              max_runs: 2
+            ) do
+        site = create_site!()
 
-      records =
-        for n <- 1..36 do
-          lock = lock()
-          document = document!(site, "doc-#{n}", lock)
-          version = version!(site, document)
-          page = page!(site, version, "page-#{n}", [])
+        records =
+          for {lock, index} <- Enum.with_index(locks, 1) do
+            document = document!(site, "doc-#{index}", lock)
+            version = version!(site, document)
+            page = page!(site, version, "page-#{index}", [])
 
-          clone =
-            if rem(n, 3) == 0, do: clone!(site, document, version), else: nil
+            clone =
+              if rem(index, 3) == 0, do: clone!(site, document, version), else: nil
 
-          %{lock: lock, document: document, version: version, page: page, clone: clone}
-        end
+            %{lock: lock, document: document, version: version, page: page, clone: clone}
+          end
 
-      %{site: site, records: records}
-    end
-
-    test "for documents, versions, clone records and pages, by list and a page at a time", ctx do
-      outcomes =
-        Enum.reduce(1..30, %{}, fn round, outcomes ->
-          actor = reader(ctx.site, round)
-          shown = Enum.filter(ctx.records, &visible?(actor, &1.lock))
+        for names <- held do
+          actor = reader(site, names)
+          shown = Enum.filter(records, &visible?(actor, &1.lock))
 
           expected = %{
             documents: shown |> Enum.map(& &1.document.id) |> Enum.sort(),
@@ -66,31 +71,41 @@ defmodule MishkaDocument.OpenToActorTest do
             clones: shown |> Enum.flat_map(&List.wrap(&1.clone && &1.clone.id)) |> Enum.sort()
           }
 
-          held = inspect(Enum.map(actor.permissions, & &1.name))
+          drawn = inspect(%{held: names, locks: locks})
 
-          assert ids(read_documents(ctx.site, actor)) == expected.documents,
-                 "documents for #{held}"
+          assert ids(read_documents(site, actor)) == expected.documents,
+                 "documents for #{drawn}"
 
-          assert ids(read_versions(ctx.site, actor)) == expected.versions, "versions for #{held}"
-          assert ids(read_pages(ctx.site, actor)) == expected.pages, "pages for #{held}"
-          assert ids(read_clones(ctx.site, actor)) == expected.clones, "clones for #{held}"
+          assert ids(read_versions(site, actor)) == expected.versions, "versions for #{drawn}"
+          assert ids(read_pages(site, actor)) == expected.pages, "pages for #{drawn}"
+          assert ids(read_clones(site, actor)) == expected.clones, "clones for #{drawn}"
 
           page =
             Workspace
-            |> Ash.Query.for_read(:public_list, %{}, actor: actor, tenant: ctx.site.id)
+            |> Ash.Query.for_read(:public_list, %{}, actor: actor, tenant: site.id)
             |> Ash.Query.sort(:slug)
-            |> Ash.read!(actor: actor, tenant: ctx.site.id, page: [limit: 5, count: true])
+            |> Ash.read!(actor: actor, tenant: site.id, page: [limit: 5, count: true])
 
-          assert page.count == length(expected.documents), "count for #{held}"
-          assert length(page.results) == min(5, length(expected.documents))
+          assert page.count == length(expected.documents), "count for #{drawn}"
+          assert length(page.results) == min(5, length(expected.documents)), "page for #{drawn}"
+        end
+      end
+    end
 
-          Enum.reduce(ctx.records, outcomes, fn record, outcomes ->
-            Map.update(outcomes, outcome(actor, record.lock), 1, &(&1 + 1))
-          end)
+    # The readers and the locks must reach every outcome the statement has to tell apart, or the
+    # comparison would pass on a statement that answered the same to all of them.
+    test "the drawn readers and locks reach every outcome the statement tells apart" do
+      actor_of = fn names -> reader(%{id: Ecto.UUID.generate()}, names) end
+
+      outcomes =
+        tuple({locks_gen(36), readers_gen(15)})
+        |> Enum.take(20)
+        |> Enum.reduce(%{}, fn {locks, held}, outcomes ->
+          for names <- held, lock <- locks, reduce: outcomes do
+            outcomes -> Map.update(outcomes, outcome(actor_of.(names), lock), 1, &(&1 + 1))
+          end
         end)
 
-      # The readers and the locks reach every outcome the statement must tell apart, or the
-      # comparison above would pass on a statement that answered the same to all of them.
       assert Enum.all?(
                [:unlocked, :held, :not_held, :covered_but_not_counted],
                &(Map.get(outcomes, &1, 0) > 5)
@@ -98,24 +113,36 @@ defmodule MishkaDocument.OpenToActorTest do
              inspect(outcomes)
     end
 
-    test "for a document asked for alone", ctx do
-      for round <- 1..12, record <- Enum.take(ctx.records, 12) do
-        actor = reader(ctx.site, round)
+    property "for a document asked for alone" do
+      check all(
+              locks <- locks_gen(12),
+              held <- readers_gen(4),
+              max_runs: 4
+            ) do
+        site = create_site!()
 
-        result =
-          Ash.get(Workspace, record.document.id,
-            action: :public_get,
-            actor: actor,
-            tenant: ctx.site.id
-          )
+        documents =
+          for {lock, index} <- Enum.with_index(locks, 1),
+              do: {lock, document!(site, "doc-#{index}", lock)}
 
-        held = inspect(Enum.map(actor.permissions, & &1.name))
+        visitor_and_readers = [nil | Enum.map(held, &reader(site, &1))]
 
-        if visible?(actor, record.lock) do
-          assert {:ok, _document} = result, "#{inspect(record.lock)} for #{held}"
-        else
-          assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} = result,
-                 "#{inspect(record.lock)} for #{held}"
+        for actor <- visitor_and_readers, {lock, document} <- documents do
+          drawn = inspect(%{held: actor && Enum.map(actor.permissions, & &1.name), lock: lock})
+
+          result =
+            Ash.get(Workspace, document.id,
+              action: :public_get,
+              actor: actor,
+              tenant: site.id
+            )
+
+          if visible?(actor, lock) do
+            assert {:ok, _document} = result, drawn
+          else
+            assert {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} = result,
+                   drawn
+          end
         end
       end
     end
@@ -164,34 +191,42 @@ defmodule MishkaDocument.OpenToActorTest do
   end
 
   describe "a page whose own lock differs from its document's" do
-    test "opens for whoever the checker opens it for, and is left out of every list otherwise" do
-      site = create_site!()
-      :rand.seed(:exsss, {3, 5, 7})
-
-      for n <- 1..10 do
-        document = document!(site, "mixed-#{n}", lock())
+    property "opens for whoever the checker opens it for, and is left out of every list otherwise" do
+      check all(
+              locks <-
+                fixed_map(%{
+                  document: lock_gen(),
+                  top: lock_gen(),
+                  middle: lock_gen(),
+                  leaf: lock_gen()
+                }),
+              held <- readers_gen(6),
+              max_runs: 10
+            ) do
+        site = create_site!()
+        document = document!(site, "mixed", locks.document)
         version = version!(site, document)
-        top = page!(site, version, "top", lock())
-        middle = page!(site, version, "middle", lock(), parent_section_id: top.id)
-        leaf = page!(site, version, "leaf", lock(), parent_section_id: middle.id)
+        top = page!(site, version, "top", locks.top)
+        middle = page!(site, version, "middle", locks.middle, parent_section_id: top.id)
+        leaf = page!(site, version, "leaf", locks.leaf, parent_section_id: middle.id)
         bare = page!(site, version, "bare", [], parent_section_id: leaf.id)
 
-        locks = %{
+        page_locks = %{
           top.id => top.permissions,
           middle.id => middle.permissions,
           leaf.id => leaf.permissions,
           bare.id => []
         }
 
-        for round <- 1..6 do
-          actor = reader(site, round)
+        for names <- held do
+          actor = reader(site, names)
 
           expected =
             [top, middle, leaf, bare]
             |> Enum.filter(fn page ->
               visible?(
                 actor,
-                effective(page, [top, middle, leaf, bare], document.permissions, locks)
+                effective(page, [top, middle, leaf, bare], document.permissions, page_locks)
               )
             end)
             |> Enum.map(& &1.id)
@@ -208,8 +243,7 @@ defmodule MishkaDocument.OpenToActorTest do
             |> Ash.read!(actor: actor, tenant: site.id, page: false)
             |> ids()
 
-          assert seen == expected,
-                 "#{inspect(locks)} / #{inspect(document.permissions)} for #{inspect(actor.permissions)}"
+          assert seen == expected, inspect(%{held: names, locks: locks})
         end
       end
     end
@@ -384,52 +418,54 @@ defmodule MishkaDocument.OpenToActorTest do
   end
 
   describe "a tree of pages" do
-    setup do
-      :rand.seed(:exsss, {5, 8, 13})
-      %{site: create_site!()}
-    end
+    property "opens for whoever EffectivePermissions and the checker open it for, however deep, " <>
+               "looped, archived or filed under another version's page" do
+      check all(
+              forests <- fixed_list(for damage <- @damages, do: forest_gen(damage)),
+              held <- readers_gen(12),
+              max_runs: 4
+            ) do
+        site = create_site!()
 
-    test "opens for whoever EffectivePermissions and the checker open it for, however deep, " <>
-           "looped, archived or filed under another version's page",
-         %{site: site} do
-      forests =
-        for round <- 1..10 do
-          document = document!(site, "forest-#{round}", lock())
-          version = version!(site, document)
-          other = version!(site, document!(site, "other-#{round}", lock()))
-          nodes = grow(site, version, round)
-          foreign = page!(site, other, "foreign-#{round}", lock())
+        built =
+          for {forest, round} <- Enum.with_index(forests, 1) do
+            document = document!(site, "forest-#{round}", forest.document_lock)
+            version = version!(site, document)
+            other = version!(site, document!(site, "other-#{round}", forest.other_lock))
+            nodes = grow(site, version, round, forest.nodes)
+            foreign = page!(site, other, "foreign-#{round}", forest.foreign_lock)
 
-          damage(nodes, foreign, round)
-          %{document: document, version: version, nodes: nodes}
-        end
+            damage(nodes, foreign, forest)
+            %{document: document, version: version}
+          end
 
-      for round <- 1..12 do
-        actor = reader(site, round)
-        held = inspect(Enum.map(actor.permissions, & &1.name))
+        for names <- held do
+          actor = reader(site, names)
 
-        for %{version: version, document: document} <- forests do
-          expected =
-            Section
-            |> Ash.Query.filter(workspace_version_id == ^version.id)
-            |> Ash.Query.load(:effective_permissions)
-            |> Ash.read!(tenant: site.id, authorize?: false)
-            |> Enum.filter(&visible?(actor, &1.effective_permissions))
-            |> ids()
+          for %{version: version, document: document} <- built do
+            expected =
+              Section
+              |> Ash.Query.filter(workspace_version_id == ^version.id)
+              |> Ash.Query.load(:effective_permissions)
+              |> Ash.read!(tenant: site.id, authorize?: false)
+              |> Enum.filter(&visible?(actor, &1.effective_permissions))
+              |> ids()
 
-          seen =
-            Section
-            |> Ash.Query.for_read(
-              :public_list_at_workspace_version,
-              %{workspace_version_id: version.id},
-              actor: actor,
-              tenant: site.id
-            )
-            |> Ash.read!(actor: actor, tenant: site.id, page: false)
-            |> ids()
+            seen =
+              Section
+              |> Ash.Query.for_read(
+                :public_list_at_workspace_version,
+                %{workspace_version_id: version.id},
+                actor: actor,
+                tenant: site.id
+              )
+              |> Ash.read!(actor: actor, tenant: site.id, page: false)
+              |> ids()
 
-          assert seen == expected,
-                 "#{document.slug} (#{inspect(document.permissions)}) for #{held}"
+            assert seen == expected,
+                   "#{document.slug} (#{inspect(document.permissions)}) for " <>
+                     inspect(%{held: names, forests: forests})
+          end
         end
       end
     end
@@ -471,33 +507,40 @@ defmodule MishkaDocument.OpenToActorTest do
     end
   end
 
+  defp visible?(nil, lock), do: lock == []
+
   defp visible?(actor, lock),
     do: lock == [] or AccessPermissions.match?(actor, %{}, permissions: lock)
 
   # A forest of up to twenty-two pages, as deep as the draw makes it, a quarter of them naming a lock.
-  defp grow(site, version, round) do
-    Enum.reduce(1..22, [], fn n, made ->
-      parent = if made == [] or :rand.uniform() < 0.2, do: nil, else: Enum.random(made)
-      own = if :rand.uniform() < 0.25, do: lock(), else: []
-      overrides = if parent, do: [parent_section_id: parent.id], else: []
-      made ++ [page!(site, version, "r#{round}-#{n}", own, overrides)]
+  defp grow(site, version, round, nodes) do
+    nodes
+    |> Stream.with_index()
+    |> Enum.reduce(%{}, fn {%{parent: parent, lock: own}, index}, made ->
+      overrides = parent_override(made, parent)
+      Map.put(made, index, page!(site, version, "r#{round}-#{index + 1}", own, overrides))
     end)
+    |> Enum.sort()
+    |> Enum.map(&elem(&1, 1))
   end
+
+  defp parent_override(_made, nil), do: []
+  defp parent_override(made, index), do: [parent_section_id: Map.fetch!(made, index).id]
 
   # What a tree is not meant to hold and the reads must still agree on: a page filed under another
   # version's, two pages under each other, and a page whose parent was archived.
-  defp damage(nodes, foreign, round) do
-    [a, b, c, d | _] = Enum.shuffle(nodes)
+  defp damage(nodes, foreign, %{damage: damage, hit: hit}) do
+    [a, b, c, d] = Enum.map(hit, &Enum.at(nodes, &1))
 
-    case rem(round, 3) do
-      0 ->
+    case damage do
+      :foreign_parent ->
         parent!(a, foreign)
 
-      1 ->
+      :loop ->
         parent!(a, b)
         parent!(b, a)
 
-      2 ->
+      :archived_parent ->
         archive!(c)
         parent!(d, c)
     end
@@ -529,56 +572,9 @@ defmodule MishkaDocument.OpenToActorTest do
     :ok
   end
 
-  defp lock do
-    case :rand.uniform(5) do
-      1 -> []
-      2 -> []
-      3 -> [name()]
-      4 -> [name(), name()]
-      5 -> [name(), name(), name()]
-    end
-    |> Enum.uniq()
-  end
-
-  defp name do
-    prefix =
-      case :rand.uniform(5) do
-        1 -> ["admin", "api"]
-        2 -> ["admin", "dashboard"]
-        _none -> []
-      end
-
-    rest = Enum.map(1..:rand.uniform(3), fn _ -> Enum.random(@segments) end)
-    Enum.join(prefix ++ rest, ":")
-  end
-
-  # A name a reader holds: a name like a lock's, sometimes with a segment made a wildcard, and
-  # sometimes the wildcard alone.
-  defp held_name do
-    case :rand.uniform(6) do
-      1 ->
-        "*"
-
-      2 ->
-        segments = String.split(name(), ":")
-        index = :rand.uniform(length(segments)) - 1
-        segments |> List.replace_at(index, "*") |> Enum.join(":")
-
-      3 ->
-        name() |> String.split(":") |> Enum.drop(-1) |> Kernel.++(["*"]) |> Enum.join(":")
-
-      _plain ->
-        name()
-    end
-  end
-
-  # A reader holding up to four names. A map rather than a user: the checker reads only the names.
-  defp reader(site, round) do
-    names =
-      if round == 1,
-        do: [],
-        else: 1..:rand.uniform(4) |> Enum.map(fn _ -> held_name() end) |> Enum.uniq()
-
+  # A reader holding the permissions `names`. A map rather than a user: the checker reads only the
+  # names.
+  defp reader(site, names) do
     %{
       id: Ecto.UUID.generate(),
       site_id: site.id,
@@ -662,4 +658,88 @@ defmodule MishkaDocument.OpenToActorTest do
   end
 
   defp ids(records), do: records |> Enum.map(& &1.id) |> Enum.sort()
+
+  # A list whose length is drawn in `range` whatever the generation size, so the smallest and the
+  # largest lists are reached from the first run.
+  defp list_between(data, min..max//_) do
+    bind(integer(min..max), &fixed_list(List.duplicate(data, &1)))
+  end
+
+  # Two draws in five name nothing, the others name one to three permissions.
+  defp lock_gen do
+    frequency([{2, constant([])}, {3, list_between(name_gen(), 1..3)}])
+    |> map(&Enum.uniq/1)
+  end
+
+  defp locks_gen(count), do: fixed_list(List.duplicate(lock_gen(), count))
+
+  # A name made of one to three segments, now and then under `admin:api` or `admin:dashboard`.
+  defp name_gen do
+    gen all(
+          prefix <-
+            frequency([
+              {1, constant(["admin", "api"])},
+              {1, constant(["admin", "dashboard"])},
+              {3, constant([])}
+            ]),
+          rest <- list_between(member_of(@segments), 1..3)
+        ) do
+      Enum.join(prefix ++ rest, ":")
+    end
+  end
+
+  # A name a reader holds: a name like a lock's, sometimes with a segment made a wildcard, and
+  # sometimes the wildcard alone.
+  defp held_name_gen do
+    frequency([
+      {1, constant("*")},
+      {1, bind(name_gen(), &wildcard_somewhere/1)},
+      {1, map(name_gen(), &wildcard_last/1)},
+      {3, name_gen()}
+    ])
+  end
+
+  defp wildcard_somewhere(name) do
+    segments = String.split(name, ":")
+
+    map(integer(0..(length(segments) - 1)), fn index ->
+      segments |> List.replace_at(index, "*") |> Enum.join(":")
+    end)
+  end
+
+  defp wildcard_last(name) do
+    name |> String.split(":") |> Enum.drop(-1) |> Kernel.++(["*"]) |> Enum.join(":")
+  end
+
+  # The names `count` readers hold: the first holds nothing, the others one to four names.
+  defp readers_gen(count) do
+    held = map(list_between(held_name_gen(), 1..4), &Enum.uniq/1)
+    map(fixed_list(List.duplicate(held, count - 1)), &[[] | &1])
+  end
+
+  # A forest of twenty-two pages, each filed under an earlier one or nowhere, a quarter of them
+  # naming a lock, and the four pages the damage is done to.
+  defp forest_gen(damage) do
+    fixed_map(%{
+      document_lock: lock_gen(),
+      other_lock: lock_gen(),
+      foreign_lock: lock_gen(),
+      nodes: fixed_list(for n <- 1..22, do: node_gen(n)),
+      hit: map(shuffle(Enum.to_list(0..21)), &Enum.take(&1, 4)),
+      damage: constant(damage)
+    })
+  end
+
+  defp node_gen(n) do
+    parent =
+      case n do
+        1 -> constant(nil)
+        _later -> frequency([{1, constant(nil)}, {4, integer(0..(n - 2))}])
+      end
+
+    fixed_map(%{
+      parent: parent,
+      lock: frequency([{1, lock_gen()}, {3, constant([])}])
+    })
+  end
 end
