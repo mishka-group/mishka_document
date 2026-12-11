@@ -82,7 +82,7 @@ defmodule MishkaDocument.MixProject do
       {:ash_postgres, "~> 2.15"},
       {:ash_json_api, "~> 1.7"},
       {:ash_phoenix, "~> 2.3"},
-      {:ash, "~> 3.39 and >= 3.39.1"},
+      {:ash, "~> 3.40 and >= 3.40.1"},
       {:html_sanitize_ex, "~> 1.5"},
       {:makeup, "~> 1.2"},
       {:makeup_elixir, "~> 1.0"},
