@@ -125,9 +125,10 @@ defmodule MishkaDocument.OpenToActorTest do
           for {lock, index} <- Enum.with_index(locks, 1),
               do: {lock, document!(site, "doc-#{index}", lock)}
 
-        for names <- held, {lock, document} <- documents do
-          actor = reader(site, names)
-          drawn = inspect(%{held: names, lock: lock})
+        visitor_and_readers = [nil | Enum.map(held, &reader(site, &1))]
+
+        for actor <- visitor_and_readers, {lock, document} <- documents do
+          drawn = inspect(%{held: actor && Enum.map(actor.permissions, & &1.name), lock: lock})
 
           result =
             Ash.get(Workspace, document.id,
@@ -505,6 +506,8 @@ defmodule MishkaDocument.OpenToActorTest do
       true -> :not_held
     end
   end
+
+  defp visible?(nil, lock), do: lock == []
 
   defp visible?(actor, lock),
     do: lock == [] or AccessPermissions.match?(actor, %{}, permissions: lock)
