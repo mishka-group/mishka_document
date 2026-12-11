@@ -515,15 +515,17 @@ defmodule MishkaDocument.OpenToActorTest do
   # A forest of up to twenty-two pages, as deep as the draw makes it, a quarter of them naming a lock.
   defp grow(site, version, round, nodes) do
     nodes
-    |> Enum.with_index(1)
-    |> Enum.reduce([], fn {%{parent: parent, lock: own}, n}, made ->
+    |> Stream.with_index()
+    |> Enum.reduce(%{}, fn {%{parent: parent, lock: own}, index}, made ->
       overrides = parent_override(made, parent)
-      made ++ [page!(site, version, "r#{round}-#{n}", own, overrides)]
+      Map.put(made, index, page!(site, version, "r#{round}-#{index + 1}", own, overrides))
     end)
+    |> Enum.sort()
+    |> Enum.map(&elem(&1, 1))
   end
 
   defp parent_override(_made, nil), do: []
-  defp parent_override(made, index), do: [parent_section_id: Enum.at(made, index).id]
+  defp parent_override(made, index), do: [parent_section_id: Map.fetch!(made, index).id]
 
   # What a tree is not meant to hold and the reads must still agree on: a page filed under another
   # version's, two pages under each other, and a page whose parent was archived.
