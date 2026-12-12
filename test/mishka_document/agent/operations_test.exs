@@ -11,7 +11,9 @@ defmodule MishkaDocument.Agent.OperationsTest do
   use MishkaDocument.DataCase, async: false
 
   alias MishkaCmsCore.Agent.{Operation, Receipts}
-  alias MishkaDocument.{NoteDraft, SectionDraft, WorkspaceVersion}
+  alias MishkaDocument.{Note, NoteDraft, Section, SectionDraft, Tag, Workspace, WorkspaceVersion}
+
+  @section_area ["admin:dashboard:document:section", "admin:api:document:section"]
 
   setup do
     Receipts.switch(true)
@@ -93,6 +95,120 @@ defmodule MishkaDocument.Agent.OperationsTest do
           ~w(document:workspace_version:publish document:section_draft:update document:note_draft:update
                    document:section:create document:note:update document:workspace:permanent_destroy),
         do: assert(%Operation{} = Operation.lookup(name))
+  end
+
+  describe "reading documents, pages, notes and tags, as the person who asks" do
+    setup %{site: site} do
+      other = create_site!(active: true)
+      master = create_user_with_permissions!(["*"])
+
+      outsider = create_user_with_permissions!([], site_id: site.id)
+
+      rows = [
+        {"document:workspace:read", Workspace, &create_workspace!/1,
+         ["admin:dashboard:document:workspace", "admin:api:document:workspace"], true},
+        {"document:section:read", Section, &create_section!/1, @section_area, true},
+        {"document:note:read", Note, &create_note!/1, @section_area, false},
+        {"document:tag:read", Tag, &create_document_tag!/1, @section_area, true}
+      ]
+
+      {:ok, other: other, master: master, rows: rows, outsider: outsider}
+    end
+
+    defp ids(result) do
+      case result do
+        {:ok, %{results: results}} -> Enum.map(results, & &1.id)
+        {:ok, rows} -> Enum.map(rows, & &1.id)
+        {:error, _forbidden} -> []
+      end
+    end
+
+    test "each read is declared with its master twin, its area and one stage", %{rows: rows} do
+      for {name, resource, _factory, area, _translated?} <- rows do
+        assert %Operation{resource: ^resource, action: :read, master_action: :master_read} =
+                 read = Operation.lookup(name)
+
+        assert read.visibility == area
+        assert read.required == [:action_committed]
+        assert {:ok, specs} = Operation.specs(read)
+        assert Enum.map(specs, & &1.name) == [:dispatched, :action_committed]
+        assert Ash.Resource.Info.action(resource, :read).type == :read
+        assert Ash.Resource.Info.action(resource, :master_read).type == :read
+      end
+    end
+
+    test "a read of a translated record says it takes the language, and a note's does not", %{
+      rows: rows
+    } do
+      for {name, _resource, _factory, _area, translated?} <- rows do
+        description = Operation.lookup(name).description
+        assert is_binary(description)
+        assert description =~ "language" == translated?
+      end
+    end
+
+    test "a site admin reads the rows of their own site and never another site's", %{
+      site: site,
+      other: other,
+      admin: admin,
+      rows: rows
+    } do
+      for {name, resource, factory, _area, _translated?} <- rows do
+        %{action: action} = Operation.lookup(name)
+        mine = factory.(site_id: site.id)
+        theirs = factory.(site_id: other.id)
+
+        assert mine.id in ids(Ash.read(resource, action: action, actor: admin, tenant: site.id))
+        refute theirs.id in ids(Ash.read(resource, action: action, actor: admin, tenant: site.id))
+
+        # Naming the other site's tenant does not open it: the policy keeps the actor's own site.
+        refute theirs.id in ids(
+                 Ash.read(resource, action: action, actor: admin, tenant: other.id)
+               )
+      end
+    end
+
+    test "a master reads every site's rows through the twin", %{
+      site: site,
+      other: other,
+      master: master,
+      rows: rows
+    } do
+      for {name, resource, factory, _area, _translated?} <- rows do
+        %{master_action: action} = Operation.lookup(name)
+        mine = factory.(site_id: site.id)
+        theirs = factory.(site_id: other.id)
+
+        found =
+          resource
+          |> Ash.Query.for_read(action, %{}, actor: master)
+          |> Ash.Query.page(limit: 100)
+          |> Ash.read()
+          |> ids()
+
+        assert mine.id in found
+        assert theirs.id in found
+      end
+    end
+
+    test "the master twin is a master's alone, and a user without the area reads nothing", %{
+      site: site,
+      admin: admin,
+      outsider: outsider,
+      rows: rows
+    } do
+      for {name, resource, factory, _area, _translated?} <- rows do
+        %{action: action, master_action: master_action} = Operation.lookup(name)
+        row = factory.(site_id: site.id)
+
+        assert {:error, _forbidden} =
+                 resource
+                 |> Ash.Query.for_read(master_action, %{}, actor: admin)
+                 |> Ash.read()
+
+        refute row.id in ids(Ash.read(resource, action: action, actor: outsider, tenant: site.id))
+      end
+    end
   end
 
   test "a version's publish is read back as stable with a publication time", ctx do
