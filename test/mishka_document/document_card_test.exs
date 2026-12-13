@@ -12,6 +12,22 @@ defmodule MishkaDocumentWeb.Templates.DocumentCardTest do
 
   alias MishkaDocumentWeb.Templates.DocumentCard
 
+  describe "tag chips" do
+    test "are the first three names in the reader's alphabet, not by bytes" do
+      names = ["Zoe", "eve", nil, "Émile", "zeta", "eve"]
+      chips = Localize.with_locale(:en, fn -> DocumentCard.tags(%{tag_names: names}) end)
+
+      assert chips == ["Émile", "eve", "zeta"]
+
+      refute chips ==
+               names |> Enum.reject(&is_nil/1) |> Enum.uniq() |> Enum.sort() |> Enum.take(3)
+    end
+
+    test "an unloaded aggregate draws no chips" do
+      assert DocumentCard.tags(%{tag_names: %Ash.NotLoaded{}}) == []
+    end
+  end
+
   describe "the flagship's completion ring" do
     test "an empty workspace leaves the whole ring undrawn, a done one fills it" do
       assert DocumentCard.ring_offset(0) == 257.6

@@ -142,6 +142,22 @@ defmodule MishkaDocument.PageSourceTest do
       assert source.lock == []
     end
 
+    test "lists pages at one position in the reader's alphabet, not by the bytes of their titles",
+         %{
+           site: site
+         } do
+      guide = document!(site, name: "Guide", slug: "guide")
+      version = version!(site, guide)
+
+      for {{title, position}, index} <-
+            Enum.with_index([{"Aaron", 1}, {"Zoe", 0}, {"eve", 0}, {"Émile", 0}]),
+          do: page!(site, version, "page-#{index}", title: title, order_position: position)
+
+      source = Localize.with_locale(:en, fn -> PageSource.read(request(site, "guide", nil)) end)
+
+      assert Enum.map(source.pages, & &1.title) == ["Émile", "eve", "Zoe", "Aaron"]
+    end
+
     # EACH ROW AS THE VISITOR READS IT: a page locked to a permission is not among a guest's pages,
     # and asked for by its address it is no page at all.
     test "leaves out a page locked to a permission the visitor does not hold", %{

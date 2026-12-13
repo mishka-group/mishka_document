@@ -38,6 +38,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
 
   alias MishkaCmsCore.Accounts.Checks.AccessPermissions
   alias MishkaCmsCore.LanguageEditions
+  alias MishkaCmsCore.Localized
   alias MishkaCmsCoreWeb.Templates.CardChrome, as: Shared
   alias MishkaDocument.WorkspaceAccent
   alias MishkaGervaz.Table.Templates.Shared, as: Gervaz
@@ -832,14 +833,15 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
   The tag chips the card carries, from the `tag_names` aggregate.
 
   A workspace has no tags of its own — its sections do — so this is a list of names gathered three
-  relationships away, and it can arrive unloaded like any other aggregate. Sorted so a card's chips
-  keep their order between renders, and capped: the design gives the row one line, and a workspace
+  relationships away, and it can arrive unloaded like any other aggregate. Sorted in the reader's
+  alphabetical order (CLDR collation, `MishkaCmsCore.Localized.sort/2`) so a card's chips keep their
+  order between renders, and capped: the design gives the row one line, and a workspace
   with forty tags would push everything below it off the card.
   """
   @tag_limit 3
 
   def tags(%{tag_names: names}) when is_list(names) do
-    names |> Enum.reject(&is_nil/1) |> Enum.uniq() |> Enum.sort() |> Enum.take(@tag_limit)
+    names |> Enum.reject(&is_nil/1) |> Enum.uniq() |> Localized.sort() |> Enum.take(@tag_limit)
   end
 
   def tags(_record), do: []
