@@ -1450,6 +1450,23 @@ defmodule MishkaDocument.Workspace do
         })
       end
     end
+
+    # The Documents dashboard's figures: `MishkaDocument.Resources.Actions.Stats`.
+    action :stats, :map do
+      description "The site's documentation in figures: its documents, its pages and how many are approved, its contributors (tenant users)"
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
+
+      run MishkaDocument.Resources.Actions.Stats
+    end
+
+    action :master_stats, :map do
+      description "Every site's documentation in figures: the documents, the pages and how many are approved, the contributors (master users)"
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      run MishkaDocument.Resources.Actions.Stats
+    end
   end
 
   # Authorization policies for workspace access
