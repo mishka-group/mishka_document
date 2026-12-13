@@ -71,10 +71,10 @@ defmodule MishkaDocumentWeb.Templates.DocumentCardTest do
       record =
         grouped([
           %{id: "a", language: "en", status: :active},
-          %{id: "b", language: "fa", status: :active}
+          %{id: "b", language: "ar", status: :active}
         ])
 
-      assert [%{language: "fa"}] = DocumentCard.editions(record)
+      assert [%{language: "ar"}] = DocumentCard.editions(record)
     end
 
     test "duplicate languages collapse and the order is stable" do
@@ -82,11 +82,11 @@ defmodule MishkaDocumentWeb.Templates.DocumentCardTest do
         grouped([
           %{id: "a", language: "en", status: :active},
           %{id: "c", language: "ru", status: :active},
-          %{id: "b", language: "fa", status: :active},
-          %{id: "d", language: "fa", status: :active}
+          %{id: "b", language: "ar", status: :active},
+          %{id: "d", language: "ar", status: :active}
         ])
 
-      assert ["fa", "ru"] = DocumentCard.editions(record) |> Enum.map(& &1.language)
+      assert ["ar", "ru"] = DocumentCard.editions(record) |> Enum.map(& &1.language)
     end
 
     test "unloaded variants read as no editions rather than crashing" do
@@ -97,7 +97,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentCardTest do
       record =
         grouped([
           %{id: "a", language: "en", status: :active},
-          %{id: "b", language: "fa", status: :active}
+          %{id: "b", language: "ar", status: :active}
         ])
 
       assert [%{accent: %{stroke: "#1f9d6b"}}] = DocumentCard.editions(record)
@@ -107,7 +107,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentCardTest do
       record =
         grouped([
           %{id: "a", language: "en", status: :active},
-          %{id: "b", language: "fa", status: :archived}
+          %{id: "b", language: "ar", status: :archived}
         ])
 
       assert [%{accent: %{stroke: "#9a978f"}}] = DocumentCard.editions(record)

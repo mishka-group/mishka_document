@@ -493,9 +493,9 @@ defmodule MishkaDocument.Test.SectionTest do
 
         language_group_id = english.language_group_id
 
-        _persian =
+        _hebrew =
           create_section!(
-            language: "fa",
+            language: "he",
             language_group_id: language_group_id,
             workspace_version_id: version.id,
             site_id: site.id
@@ -523,7 +523,7 @@ defmodule MishkaDocument.Test.SectionTest do
         languages =
           Enum.map(english_with_variants.language_variants.results, & &1.language) |> Enum.sort()
 
-        assert languages == ["ar", "en", "fa"]
+        assert languages == ["ar", "en", "he"]
       end
     end
 

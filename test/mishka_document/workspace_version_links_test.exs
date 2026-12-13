@@ -208,7 +208,7 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
 
   describe "a refused link, in the admin's language" do
     setup do
-      Gettext.put_locale(MishkaCmsCore.Gettext, "fa")
+      Gettext.put_locale(MishkaCmsCore.Gettext, "ar")
       :ok
     end
 
@@ -224,7 +224,7 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
                errors,
                &(&1.field == :parent_section_id and
                    unmarked(&1.message) ==
-                     "[fa] That [fa] section belongs to another workspace version. Choose one from the same version.")
+                     "[ar] That [ar] section belongs to another workspace version. Choose one from the same version.")
              )
 
       assert {:error, %Ash.Error.Invalid{errors: errors}} =
@@ -238,7 +238,7 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
                errors,
                &(&1.field == :source_section_id and
                    unmarked(&1.message) ==
-                     "[fa] That [fa] section is not in another version of this workspace.")
+                     "[ar] That [ar] section is not in another version of this workspace.")
              )
     end
 
@@ -253,7 +253,7 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
 
       assert words(SameWorkspaceVersion.validate(changeset, opts, %{})) ==
                {:error,
-                field: :parent_section_id, message: "[fa] That [fa] section is no longer here."}
+                field: :parent_section_id, message: "[ar] That [ar] section is no longer here."}
     end
   end
 

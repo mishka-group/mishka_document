@@ -60,7 +60,7 @@ defmodule MishkaDocument.Plugins.ShareCardTargetsTest do
       SiteState.delete(site.id)
     end)
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
 
     {:ok, site: site}
   end
@@ -140,8 +140,8 @@ defmodule MishkaDocument.Plugins.ShareCardTargetsTest do
       document!(site, slug: "drafted", status: :draft)
       document!(site, slug: "locked", permissions: ["docs:locked"])
       document!(site, slug: "german", language: "de")
-      persian = document!(site, slug: "rahnama", language: "fa", name: "راهنما")
-      page!(site, version!(site, persian, version_number: "1.0.0"), "nasb", language: "fa")
+      arabic = document!(site, slug: "dalil", language: "ar", name: "دليل")
+      page!(site, version!(site, arabic, version_number: "1.0.0"), "tathbit", language: "ar")
       document!(site, slug: "empty")
 
       assert {:ok, %{"mishka_document" => targets}} = ShareCard.targets(site.id)
@@ -156,8 +156,8 @@ defmodule MishkaDocument.Plugins.ShareCardTargetsTest do
                  at("guide", "layout", "en"),
                  at("guide", "grid", "en"),
                  at("guide", "install", "en", %{"v" => "1.0.0"}),
-                 front("rahnama", "fa"),
-                 at("rahnama", "nasb", "fa"),
+                 front("dalil", "ar"),
+                 at("dalil", "tathbit", "ar"),
                  front("empty", "en")
                ])
     end

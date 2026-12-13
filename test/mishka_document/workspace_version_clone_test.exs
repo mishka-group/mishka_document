@@ -79,11 +79,11 @@ defmodule MishkaDocument.Test.WorkspaceVersionCloneTest do
         order_position: 0
       )
 
-    button_fa =
+    button_ar =
       page.(
-        title: "دکمه",
-        slug: "button-fa",
-        language: "fa",
+        title: "زر",
+        slug: "button-ar",
+        language: "ar",
         language_group_id: button.id,
         order_position: 2
       )
@@ -120,7 +120,7 @@ defmodule MishkaDocument.Test.WorkspaceVersionCloneTest do
        button: button,
        alert: alert,
        alert_icon: alert_icon,
-       button_fa: button_fa
+       button_ar: button_ar
      }}
   end
 
@@ -236,10 +236,10 @@ defmodule MishkaDocument.Test.WorkspaceVersionCloneTest do
       copies = pages_of(version, site)
 
       button = copy_of(copies, pages.button)
-      button_fa = copy_of(copies, pages.button_fa)
+      button_ar = copy_of(copies, pages.button_ar)
 
       assert button.language_group_id == button.id
-      assert button_fa.language_group_id == button.id
+      assert button_ar.language_group_id == button.id
       assert copy_of(copies, pages.alert).language_group_id == copy_of(copies, pages.alert).id
     end
 
@@ -788,7 +788,7 @@ defmodule MishkaDocument.Test.WorkspaceVersionCloneTest do
 
       {:ok, copy} = clone(source, admin)
       before = pages_of(copy, site)
-      archived = Enum.find(before, &(&1.slug == "button-fa"))
+      archived = Enum.find(before, &(&1.slug == "button-ar"))
       Ash.destroy!(archived, action: :destroy, tenant: site.id, authorize?: false)
 
       Process.register(self(), :__version_cloned_probe__)

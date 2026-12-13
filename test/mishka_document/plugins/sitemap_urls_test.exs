@@ -51,7 +51,7 @@ defmodule MishkaDocument.Plugins.SitemapUrlsTest do
       SettingsState.delete(site.id, "site.language_urls")
     end)
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "he"], site_id: site.id)
     {:ok, _} = Settings.put("site.language_urls", mode, site_id: site.id)
 
     Provision.ensure!(site)
@@ -465,15 +465,15 @@ defmodule MishkaDocument.Plugins.SitemapUrlsTest do
     end
 
     test "a document in a language the site does not publish", %{site: site} do
-      published!(site, "rahnama", language: "fa")
+      published!(site, "madrikh", language: "he")
       published!(site, "anleitung", language: "de")
 
-      assert paths(listed(site)) == ["/fa/docs/rahnama", "/fa/docs/rahnama/rahnama-intro"]
+      assert paths(listed(site)) == ["/he/docs/madrikh", "/he/docs/madrikh/madrikh-intro"]
     end
 
     test "a document in a language its page does not answer", %{site: site, mode: mode} do
       published!(site, "guide")
-      published!(site, "rahnama", language: "fa")
+      published!(site, "madrikh", language: "he")
       %{section: inner} = Provision.item_paths()
 
       # The page of a document now answers English alone; the front page still answers both.
@@ -482,7 +482,7 @@ defmodule MishkaDocument.Plugins.SitemapUrlsTest do
       assert paths(listed(site, pages)) == [
                english(mode, "/docs/guide"),
                english(mode, "/docs/guide/guide-intro"),
-               "/fa/docs/rahnama"
+               "/he/docs/madrikh"
              ]
     end
 

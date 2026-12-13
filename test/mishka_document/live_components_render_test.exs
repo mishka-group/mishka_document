@@ -3625,13 +3625,13 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
     test "names every language a document is published in on this site, as plain badges", %{
       site: site
     } do
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "he"], site_id: site.id)
       %{document: document} = manual!(site)
 
       document!(site,
-        name: "میشکا",
-        slug: "mishka-cms-fa",
-        language: "fa",
+        name: "מישקה",
+        slug: "mishka-cms-he",
+        language: "he",
         language_group_id: document.language_group_id
       )
 
@@ -3654,14 +3654,14 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
           card: "my-languages-card"
         })
 
-      assert text_of(custom, ~s([data-role="languages"])) == ["en fa"]
+      assert text_of(custom, ~s([data-role="languages"])) == ["en he"]
 
       {:ok, view, _html} =
         mount_page(site, "doc-workspace-list", %{per_page: 10, show_details: true})
 
       badges = ~s([data-role="doc-list-language-codes"] > span)
 
-      assert text_of(view, badges) == ["en", "fa"]
+      assert text_of(view, badges) == ["en", "he"]
       assert Enum.empty?(drawn(view, ~s([data-role="doc-list-language-codes"] a)))
       assert Enum.empty?(drawn(view, ~s([data-role="doc-list-languages"])))
       assert Enum.empty?(drawn(view, ~s([data-role="doc-list-language"])))
@@ -3676,13 +3676,13 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
     # AN EDITION THE VISITOR MAY NOT OPEN IS NOT A LANGUAGE OF THEIRS. The card's languages are read
     # with the documents, through the editions' public read, as the visitor.
     test "names a locked edition's language only to a reader holding its lock", %{site: site} do
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "he"], site_id: site.id)
       %{document: document} = manual!(site)
 
       document!(site,
-        name: "میشکا",
-        slug: "mishka-cms-fa",
-        language: "fa",
+        name: "מישקה",
+        slug: "mishka-cms-he",
+        language: "he",
         language_group_id: document.language_group_id,
         permissions: ["members:read"]
       )
@@ -3697,21 +3697,21 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
       {:ok, shown, _html} =
         mount_page(site, "doc-workspace-list", Map.put(asked, :current_user, member))
 
-      assert text_of(shown, badges) == ["en", "fa"]
+      assert text_of(shown, badges) == ["en", "he"]
     end
 
     # A LANGUAGE THE SITE DOES NOT PUBLISH HAS NO PAGE ON IT, so a card that named it would name
     # something a reader can never open; and one the document has no edition in is no language of it.
     test "names only the languages both the document has and the site publishes", %{site: site} do
       {:ok, _} =
-        MishkaCmsCore.Settings.put("site.languages", ["en", "fa", "fr"], site_id: site.id)
+        MishkaCmsCore.Settings.put("site.languages", ["en", "he", "fr"], site_id: site.id)
 
       shared = document!(site, name: "Shared", slug: "shared", display_order: 0)
 
       document!(site,
-        name: "مشترک",
-        slug: "shared-fa",
-        language: "fa",
+        name: "משותף",
+        slug: "shared-he",
+        language: "he",
         language_group_id: shared.language_group_id
       )
 
@@ -3733,14 +3733,14 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
                view,
                ~s([id$="-doc-#{shared.id}"] [data-role="doc-list-language-codes"] > span)
              ) ==
-               ["en", "fa"]
+               ["en", "he"]
 
       assert text_of(
                view,
                ~s([id$="-doc-#{wide.id}"] [data-role="doc-list-language-codes"] > span)
              ) ==
                ["en", "fr"],
-             "ar is written but not published here, and fa is published but not written"
+             "ar is written but not published here, and he is published but not written"
     end
 
     test "hands them to the author's own card", %{site: site} do
@@ -3784,21 +3784,21 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
   # listing that showed all four showed the same manual four times over.
   describe "doc-workspace-list in one language" do
     setup %{site: site} do
-      # THE SITE HAS TO PUBLISH PERSIAN for its Persian edition to have a URL at all: `:lang` only
-      # answers `site.languages`, so a chip leading to `/fa/docs/...` on a site that does not list
-      # `fa` would lead to a 404 — see "says so as a word".
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      # THE SITE HAS TO PUBLISH HEBREW for its Hebrew edition to have a URL at all: `:lang` only
+      # answers `site.languages`, so a chip leading to `/he/docs/...` on a site that does not list
+      # `he` would lead to a 404 — see "says so as a word".
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "he"], site_id: site.id)
       master = document!(site, name: "Mishka CMS", slug: "mishka-cms")
 
-      persian =
+      hebrew =
         document!(site,
-          name: "میشکا",
-          slug: "mishka-cms-fa",
-          language: "fa",
+          name: "מישקה",
+          slug: "mishka-cms-he",
+          language: "he",
           language_group_id: master.language_group_id
         )
 
-      {:ok, master: master, persian: persian}
+      {:ok, master: master, hebrew: hebrew}
     end
 
     test "shows one edition of each document by default", %{site: site} do
@@ -3808,40 +3808,40 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
     end
 
     test "shows one language when the page names one", %{site: site} do
-      {:ok, view, _html} = mount_page(site, "doc-workspace-list", %{per_page: 10, lang: "fa"})
+      {:ok, view, _html} = mount_page(site, "doc-workspace-list", %{per_page: 10, lang: "he"})
 
-      assert text_of(view, ~s([data-role="doc-list-title"])) == ["میشکا"]
+      assert text_of(view, ~s([data-role="doc-list-title"])) == ["מישקה"]
     end
 
     test "and every edition when the page asks for all of them", %{site: site} do
       {:ok, view, _html} = mount_page(site, "doc-workspace-list", %{per_page: 10, lang: "all"})
 
-      assert Enum.sort(text_of(view, ~s([data-role="doc-list-title"]))) == ["Mishka CMS", "میشکا"]
+      assert Enum.sort(text_of(view, ~s([data-role="doc-list-title"]))) == ["Mishka CMS", "מישקה"]
     end
 
     test "a reader may ask for another language through the URL", %{site: site} do
       {:ok, view, _html} =
-        mount_page(site, "doc-workspace-list", %{per_page: 10, params: %{"lang" => "fa"}})
+        mount_page(site, "doc-workspace-list", %{per_page: 10, params: %{"lang" => "he"}})
 
-      assert text_of(view, ~s([data-role="doc-list-title"])) == ["میشکا"]
+      assert text_of(view, ~s([data-role="doc-list-title"])) == ["מישקה"]
     end
 
-    # AND AN AUTHOR MAY REFUSE THEM. A page built as the Persian index is not something a query
+    # AND AN AUTHOR MAY REFUSE THEM. A page built as the Hebrew index is not something a query
     # string turns into the English one.
     test "unless the author emptied the key it travels under", %{site: site} do
       {:ok, view, _html} =
         mount_page(site, "doc-workspace-list", %{
           per_page: 10,
-          lang: "fa",
+          lang: "he",
           lang_param: "",
           params: %{"lang" => "en"}
         })
 
-      assert text_of(view, ~s([data-role="doc-list-title"])) == ["میشکا"]
+      assert text_of(view, ~s([data-role="doc-list-title"])) == ["מישקה"]
     end
 
     test "a right-to-left edition says so on the element around it", %{site: site} do
-      {:ok, view, _html} = mount_page(site, "doc-workspace-list", %{per_page: 10, lang: "fa"})
+      {:ok, view, _html} = mount_page(site, "doc-workspace-list", %{per_page: 10, lang: "he"})
 
       directions =
         view
@@ -3891,21 +3891,21 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
           doc_base: "/:lang/docs"
         })
 
-      assert Enum.sort(text_of(view, ~s([data-role="doc-list-title"]))) == ["Mishka CMS", "میشکا"]
+      assert Enum.sort(text_of(view, ~s([data-role="doc-list-title"]))) == ["Mishka CMS", "מישקה"]
 
       links = hrefs(view, ~s(a))
 
       refute links == [], "nothing was linked, so this asserts nothing"
 
       for link <- links do
-        refute link =~ ~r{^/fa(/|$)},
+        refute link =~ ~r{^/he(/|$)},
                "a card linked #{link}, a language this site does not publish"
       end
 
       assert Enum.empty?(drawn(view, ~s([data-role="doc-list-language-codes"]))),
              "a document in one language of the site named it"
 
-      assert Enum.empty?(drawn(view, ~s([data-language="fa"])))
+      assert Enum.empty?(drawn(view, ~s([data-language="he"])))
     end
 
     # AND NO BADGES UNDER A DOCUMENT NOBODY TRANSLATED. Every document written through the CMS is the
@@ -3930,7 +3930,7 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
                [],
              "a document with one edition named the language it is already written in"
 
-      assert text_of(view, ~s([data-role="doc-list-language-codes"] > span)) == ["en", "fa"],
+      assert text_of(view, ~s([data-role="doc-list-language-codes"] > span)) == ["en", "he"],
              "the document that does have two editions lost its badges"
     end
   end
@@ -4433,7 +4433,7 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
 
     # NOR A DOCUMENT IN A LANGUAGE IT IS NOT WRITTEN IN. A slug names one document per site whatever
     # language that document is in, so narrowing the lookup by the language the URL asks for is what
-    # stops /fa/docs/<an English slug> answering with the English document inside a Persian page.
+    # stops /he/docs/<an English slug> answering with the English document inside a Hebrew page.
     # The same rule refuses a stray ?lang= on a path that names no language, rather than serving the
     # wrong edition — and an author whose paths carry no language empties the key it travels under,
     # after which nothing in a URL can narrow it.
@@ -4442,7 +4442,7 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
     } do
       manual!(site)
 
-      asked = %{workspace: "mishka-cms", params: %{"section" => "installation", "lang" => "fa"}}
+      asked = %{workspace: "mishka-cms", params: %{"section" => "installation", "lang" => "he"}}
 
       {:ok, narrowed, _html} = mount_page(site, "doc-section", asked)
 
@@ -5751,8 +5751,8 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
     end
 
     # A NOTE IS LINKED BY ITS TITLE: `#color-palette`. A later note of a slug already taken gets the
-    # first free `-2`, `-3`, a title with no letter or digit is the note's place, a Persian title stays
-    # Persian, and a heading with a note's title is named clear of it — the same in both blocks,
+    # first free `-2`, `-3`, a title with no letter or digit is the note's place, a Hebrew title stays
+    # Hebrew, and a heading with a note's title is named clear of it — the same in both blocks,
     # whatever either one shows.
     test "links each note by the slug of its title, as doc-section draws it", %{site: site} do
       %{version: version} = manual!(site)
@@ -5769,7 +5769,7 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
       note!(site, page, title: "Color palette 2", order_position: 1)
       note!(site, page, title: "Color  Palette!", order_position: 2)
       note!(site, page, title: "— ? —", order_position: 3)
-      note!(site, page, title: "پالت رنگ", order_position: 4)
+      note!(site, page, title: "לוח צבעים", order_position: 4)
 
       attrs = %{workspace: "mishka-cms", params: %{"section" => "palette"}}
 
@@ -5780,7 +5780,7 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
           %{"name" => "doc-toc", "id" => "three", "attrs" => Map.put(attrs, :show_notes, false)}
         ])
 
-      notes = ["color-palette", "color-palette-2", "color-palette-3", "note-4", "پالت-رنگ"]
+      notes = ["color-palette", "color-palette-2", "color-palette-3", "note-4", "לוח-צבעים"]
       headings = ["why", "color-palette-4"]
 
       assert ids_of(view, ~s([data-role="doc-section-note"])) == notes
@@ -6041,7 +6041,7 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
   # somewhere — a card's read link, a version menu — is not drawn at all.
   describe "a document with no address on this site" do
     setup %{site: site} do
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["fa"], site_id: site.id)
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["he"], site_id: site.id)
       %{version: version, pages: pages} = manual!(site)
       parent = Enum.find(pages, &(&1.slug == "installation"))
 
@@ -6111,18 +6111,18 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
   # a second row of chips beside the header's.
   describe "doc-switcher beside a translated document" do
     test "draws no language chip, however the author asks", %{site: site} do
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "he"], site_id: site.id)
       %{document: master} = manual!(site)
 
-      persian =
+      hebrew =
         document!(site,
-          name: "میشکا",
-          slug: "mishka-cms-fa",
-          language: "fa",
+          name: "מישקה",
+          slug: "mishka-cms-he",
+          language: "he",
           language_group_id: master.language_group_id
         )
 
-      version!(site, persian, version_number: "0.3.0", is_latest_for_version: true)
+      version!(site, hebrew, version_number: "0.3.0", is_latest_for_version: true)
 
       for asked <- [%{}, %{show: "language"}, %{show: "both", show_crumb: true}] do
         {:ok, view, _html} =
@@ -6159,10 +6159,10 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
         end
 
       document!(site,
-        name: "B fa",
-        slug: "b-fa",
+        name: "B he",
+        slug: "b-he",
         display_order: 1,
-        language: "fa",
+        language: "he",
         language_group_id: Enum.at(documents, 1).language_group_id
       )
 
@@ -6177,7 +6177,7 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
 
       assert text_of(view, ~s([data-role="doc-list-position"])) == ["2 / 3"]
 
-      assert text_of(view, ~s([data-role="doc-list-title"])) == ["B fa", "C"],
+      assert text_of(view, ~s([data-role="doc-list-title"])) == ["B he", "C"],
              "the block was not redrawn, so the line above asserts nothing about what survived"
     end
 
@@ -7123,18 +7123,18 @@ defmodule MishkaDocument.LiveComponentsRenderTest do
     end
 
     test "draws no language pill and no switcher but the one menu", %{site: site} do
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "he"], site_id: site.id)
       %{document: master} = manual!(site)
 
-      persian =
+      hebrew =
         document!(site,
-          name: "میشکا",
-          slug: "mishka-cms-fa",
-          language: "fa",
+          name: "מישקה",
+          slug: "mishka-cms-he",
+          language: "he",
           language_group_id: master.language_group_id
         )
 
-      version!(site, persian, version_number: "0.3.0", is_latest_for_version: true)
+      version!(site, hebrew, version_number: "0.3.0", is_latest_for_version: true)
 
       bar = bar_for(site, %{"workspace" => "mishka-cms"}, "docs:document")
       {:ok, view, _html} = mount_bar(site, bar)

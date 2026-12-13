@@ -247,8 +247,8 @@ defmodule MishkaDocumentWeb.Test.AreaScreensTest do
       edition =
         create_workspace!(
           site_id: site.id,
-          name: "Area Handbook fa",
-          language: "fa",
+          name: "Area Handbook ar",
+          language: "ar",
           language_group_id: workspace.id,
           status: :active
         )

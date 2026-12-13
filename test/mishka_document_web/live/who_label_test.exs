@@ -83,16 +83,16 @@ defmodule MishkaDocumentWeb.Test.WhoLabelTest do
 
   describe "the word for someone a page shows no email for" do
     test "reads in the admin's language" do
-      Gettext.put_locale(MishkaCmsCore.Gettext, "fa")
+      Gettext.put_locale(MishkaCmsCore.Gettext, "ar")
       id = Ash.UUID.generate()
 
-      assert EventLog.actor_label(%{actor_id: nil}) == "[fa] System"
-      assert EventLog.actor_label(%{actor_id: id}) == "[fa] Unknown"
-      assert EventLog.actor_label(%{actor_id: id, actor_master?: true}) == "[fa] Master"
-      assert IssueCard.reporter(%{}) == "[fa] Unknown"
-      assert IssueCard.reporter(%{reporter_master?: true}) == "[fa] Master"
-      assert NoteDraft.creator(%{}) == "[fa] Unknown"
-      assert SectionDraft.creator(%{created_by_master?: true}) == "[fa] Master"
+      assert EventLog.actor_label(%{actor_id: nil}) == "[ar] System"
+      assert EventLog.actor_label(%{actor_id: id}) == "[ar] Unknown"
+      assert EventLog.actor_label(%{actor_id: id, actor_master?: true}) == "[ar] Master"
+      assert IssueCard.reporter(%{}) == "[ar] Unknown"
+      assert IssueCard.reporter(%{reporter_master?: true}) == "[ar] Master"
+      assert NoteDraft.creator(%{}) == "[ar] Unknown"
+      assert SectionDraft.creator(%{created_by_master?: true}) == "[ar] Master"
     end
   end
 

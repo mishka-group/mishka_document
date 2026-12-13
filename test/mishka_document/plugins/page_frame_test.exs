@@ -33,7 +33,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
       SettingsState.delete(site.id, "site.language_urls")
     end)
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "he"], site_id: site.id)
 
     {:ok, site: site}
   end
@@ -57,7 +57,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
       params: params,
       translations: [
         %{language: "en", path: "/same/path"},
-        %{language: "fa", path: "/fa/same/path"}
+        %{language: "he", path: "/he/same/path"}
       ]
     )
   end
@@ -117,46 +117,46 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
     |> create_section!()
   end
 
-  # THE DOCUMENT IN TWO LANGUAGES, its Persian edition filed under other slugs on purpose, so nothing
-  # here can be right by having the same name: `install` in English is `nasb` in Persian, joined by
+  # THE DOCUMENT IN TWO LANGUAGES, its Hebrew edition filed under other slugs on purpose, so nothing
+  # here can be right by having the same name: `install` in English is `hatkana` in Hebrew, joined by
   # the group of translations; `upgrading` has no link between them and is the same slug; and
-  # `english-only` has no Persian page at all.
-  defp handbook!(site, english_attrs \\ [], persian_attrs \\ []) do
+  # `english-only` has no Hebrew page at all.
+  defp handbook!(site, english_attrs \\ [], hebrew_attrs \\ []) do
     english =
       document!(site, Keyword.merge([name: "Handbook", slug: "handbook"], english_attrs))
 
-    persian =
+    hebrew =
       document!(
         site,
         Keyword.merge(
           [
-            name: "راهنما",
-            slug: "rahnama",
-            language: "fa",
+            name: "מדריך",
+            slug: "madrikh",
+            language: "he",
             language_group_id: english.language_group_id
           ],
-          persian_attrs
+          hebrew_attrs
         )
       )
 
     en = version!(site, english)
-    fa = version!(site, persian, version_number: "0.3.0")
+    he = version!(site, hebrew, version_number: "0.3.0")
 
     install = page!(site, en, "install", title: "Install", order_position: 0)
 
-    nasb =
-      page!(site, fa, "nasb",
-        title: "نصب",
-        language: "fa",
+    hatkana =
+      page!(site, he, "hatkana",
+        title: "התקנה",
+        language: "he",
         order_position: 0,
         language_group_id: install.language_group_id
       )
 
     page!(site, en, "upgrading", title: "Upgrading", order_position: 1)
-    page!(site, fa, "upgrading", title: "ارتقا", language: "fa", order_position: 1)
+    page!(site, he, "upgrading", title: "שדרוג", language: "he", order_position: 1)
     page!(site, en, "english-only", title: "English only", order_position: 2)
 
-    %{english: english, persian: persian, en: en, fa: fa, install: install, nasb: nasb}
+    %{english: english, hebrew: hebrew, en: en, he: he, install: install, hatkana: hatkana}
   end
 
   defp page_params(slug, extra \\ %{}),
@@ -172,12 +172,12 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
         assert offered(frame) == [
                  {"en", english(unquote(mode), "/docs/handbook"), "Handbook"},
-                 {"fa", "/fa/docs/rahnama", "راهنما"}
+                 {"he", "/he/docs/madrikh", "מדריך"}
                ]
 
         assert Enum.map(frame.translations, & &1.name) == [
                  Languages.name("en"),
-                 Languages.name("fa")
+                 Languages.name("he")
                ]
       end
     end
@@ -185,11 +185,11 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
     test "is read from the edition's own slug, whichever edition is open", %{site: site} do
       handbook!(site)
 
-      frame = framed(document(site, :workspace, %{"workspace" => "rahnama"}, "fa"))
+      frame = framed(document(site, :workspace, %{"workspace" => "madrikh"}, "he"))
 
       assert offered(frame) == [
                {"en", "/docs/handbook", "Handbook"},
-               {"fa", "/fa/docs/rahnama", "راهنما"}
+               {"he", "/he/docs/madrikh", "מדריך"}
              ]
     end
 
@@ -216,7 +216,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
       frame = framed(document(site, :workspace, %{"workspace" => "handbook"}))
 
-      assert Enum.map(frame.translations, & &1.language) == ["en", "fa"]
+      assert Enum.map(frame.translations, & &1.language) == ["en", "he"]
     end
 
     test "has nothing to switch to on a site that publishes one language", %{site: site} do
@@ -257,7 +257,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
       assert offered(frame) == [
                {"en", "/docs/handbook", "Handbook"},
-               {"fa", "/fa/docs/rahnama", "راهنما"}
+               {"he", "/he/docs/madrikh", "מדריך"}
              ]
     end
 
@@ -275,7 +275,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
         )
 
       version!(site, arabic)
-      {:ok, _} = Settings.put("site.languages", ["en", "fa", "ar"], site_id: site.id)
+      {:ok, _} = Settings.put("site.languages", ["en", "he", "ar"], site_id: site.id)
 
       guest = framed(document(site, :workspace, %{"workspace" => "handbook"}))
 
@@ -291,10 +291,10 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
         )
 
       assert Enum.map(guest.translations, & &1.language) == ["en", "ar"]
-      assert Enum.map(editor.translations, & &1.language) == ["en", "fa", "ar"]
+      assert Enum.map(editor.translations, & &1.language) == ["en", "he", "ar"]
     end
 
-    # THE EDITION BEING READ IS READ AS THE VISITOR TOO. A guest on the locked Persian edition is
+    # THE EDITION BEING READ IS READ AS THE VISITOR TOO. A guest on the locked Hebrew edition is
     # answered 404 by its page; the frame names no edition of it to them meanwhile, its own title
     # least of all. A reader holding the lock is offered both.
     test "offers no language of the edition being read to a visitor it is locked to", %{
@@ -302,36 +302,36 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
     } do
       handbook!(site, [], permissions: ["docs:editors"])
 
-      guest = framed(document(site, :workspace, %{"workspace" => "rahnama"}, "fa"))
+      guest = framed(document(site, :workspace, %{"workspace" => "madrikh"}, "he"))
 
       outsider =
-        framed(document(site, :workspace, %{"workspace" => "rahnama"}, "fa", reader!(site)))
+        framed(document(site, :workspace, %{"workspace" => "madrikh"}, "he", reader!(site)))
 
       editor =
         framed(
           document(
             site,
             :workspace,
-            %{"workspace" => "rahnama"},
-            "fa",
+            %{"workspace" => "madrikh"},
+            "he",
             reader!(site, ["docs:editors"])
           )
         )
 
       assert guest.translations == []
       assert outsider.translations == []
-      refute inspect(guest) =~ "راهنما"
+      refute inspect(guest) =~ "מדריך"
       assert guest.section_bar.crumbs == []
 
       assert offered(editor) == [
                {"en", "/docs/handbook", "Handbook"},
-               {"fa", "/fa/docs/rahnama", "راهنما"}
+               {"he", "/he/docs/madrikh", "מדריך"}
              ]
     end
 
     test "is each edition at the address its document has, and the language named in it",
          %{site: site} do
-      handbook!(site, [path: "/handbook/docs"], path: "/rahnama/docs")
+      handbook!(site, [path: "/handbook/docs"], path: "/madrikh/docs")
 
       frame =
         framed(
@@ -345,19 +345,19 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
       assert offered(frame) == [
                {"en", "/handbook/docs", "Handbook"},
-               {"fa", "/rahnama/docs", "راهنما"}
+               {"he", "/madrikh/docs", "מדריך"}
              ]
     end
 
     test "a document with `:lang` in its address is filled with the edition's own language",
          %{site: site} do
-      handbook!(site, [path: "/:lang/handbook"], path: "/:lang/rahnama")
+      handbook!(site, [path: "/:lang/handbook"], path: "/:lang/madrikh")
 
       frame = framed(given(site, "/:lang/handbook", "docs:document", %{"lang" => "en"}))
 
       assert offered(frame) == [
                {"en", "/handbook", "Handbook"},
-               {"fa", "/fa/rahnama", "راهنما"}
+               {"he", "/he/madrikh", "מדריך"}
              ]
     end
 
@@ -380,7 +380,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
       assert offered(frame) == [
                {"en", "/docs/handbook/install", "Install"},
-               {"fa", "/fa/docs/rahnama/nasb", "نصب"}
+               {"he", "/he/docs/madrikh/hatkana", "התקנה"}
              ]
     end
 
@@ -391,27 +391,29 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
         frame = framed(document(site, :section, page_params("install")))
 
-        assert [{"en", path, _title}, {"fa", "/fa/docs/rahnama/nasb", _}] = offered(frame)
+        assert [{"en", path, _title}, {"he", "/he/docs/madrikh/hatkana", _}] = offered(frame)
         assert path == english(unquote(mode), "/docs/handbook/install")
       end
     end
 
-    # THE PERSIAN EDITION IS READ FROM ITS OWN SLUG: the page `nasb` joined to `install` is the one
+    # THE HEBREW EDITION IS READ FROM ITS OWN SLUG: the page `hatkana` joined to `install` is the one
     # that names it, whichever of the two is open.
     test "is found from the translation as well", %{site: site} do
       handbook!(site)
 
       frame =
-        framed(document(site, :section, %{"workspace" => "rahnama", "section" => "nasb"}, "fa"))
+        framed(
+          document(site, :section, %{"workspace" => "madrikh", "section" => "hatkana"}, "he")
+        )
 
       assert offered(frame) == [
                {"en", "/docs/handbook/install", "Install"},
-               {"fa", "/fa/docs/rahnama/nasb", "نصب"}
+               {"he", "/he/docs/madrikh/hatkana", "התקנה"}
              ]
     end
 
-    # AN ADMIN CAN WRITE A TRANSLATION WITHOUT JOINING IT TO THE PAGE IT TRANSLATES, and a Persian page
-    # called `upgrading` is still the Persian `upgrading`.
+    # AN ADMIN CAN WRITE A TRANSLATION WITHOUT JOINING IT TO THE PAGE IT TRANSLATES, and a Hebrew page
+    # called `upgrading` is still the Hebrew `upgrading`.
     test "falls back to the same slug when nobody linked the two", %{site: site} do
       handbook!(site)
 
@@ -419,7 +421,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
       assert offered(frame) == [
                {"en", "/docs/handbook/upgrading", "Upgrading"},
-               {"fa", "/fa/docs/rahnama/upgrading", "ارتقا"}
+               {"he", "/he/docs/madrikh/upgrading", "שדרוג"}
              ]
     end
 
@@ -431,13 +433,13 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
       assert frame.translations == []
     end
 
-    # THE PAGE OF AN EDITION IS READ AS THE VISITOR TOO: the Persian `nasb` locked to a permission is
-    # not the Persian edition of `install` to a reader who cannot open it.
+    # THE PAGE OF AN EDITION IS READ AS THE VISITOR TOO: the Hebrew `hatkana` locked to a permission is
+    # not the Hebrew edition of `install` to a reader who cannot open it.
     test "leaves out an edition whose page is locked to a reader who may not open it", %{
       site: site
     } do
-      %{nasb: nasb} = handbook!(site)
-      Ash.Seed.update!(nasb, %{permissions: ["docs:editors"]})
+      %{hatkana: hatkana} = handbook!(site)
+      Ash.Seed.update!(hatkana, %{permissions: ["docs:editors"]})
       english = [{"en", "/docs/handbook/install", "Install"}]
 
       assert [] == framed(document(site, :section, page_params("install"))).translations
@@ -451,7 +453,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
       editor = reader!(site, ["docs:editors"])
       frame = framed(document(site, :section, page_params("install"), "en", editor))
 
-      assert offered(frame) == english ++ [{"fa", "/fa/docs/rahnama/nasb", "نصب"}]
+      assert offered(frame) == english ++ [{"he", "/he/docs/madrikh/hatkana", "התקנה"}]
     end
 
     # EDITIONS NUMBER THEIR VERSIONS ON THEIR OWN, so a `?v=` of this edition's never crosses to
@@ -460,16 +462,16 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
     test "reads the other edition at its latest version, and no version number crosses", %{
       site: site
     } do
-      %{persian: persian} = handbook!(site)
+      %{hebrew: hebrew} = handbook!(site)
 
       older =
-        version!(site, persian,
+        version!(site, hebrew,
           version_number: "0.1.0",
           is_latest_for_version: false,
           published_at: ~U[2025-01-01 00:00:00Z]
         )
 
-      page!(site, older, "english-only", title: "قدیمی", language: "fa")
+      page!(site, older, "english-only", title: "ישן", language: "he")
 
       assert framed(document(site, :section, page_params("english-only"))).translations == []
 
@@ -477,7 +479,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
       assert offered(frame) == [
                {"en", "/docs/handbook/install", "Install"},
-               {"fa", "/fa/docs/rahnama/nasb", "نصب"}
+               {"he", "/he/docs/madrikh/hatkana", "התקנה"}
              ]
     end
 
@@ -501,10 +503,10 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
     # A PAGE FILED UNDER ANOTHER IS AT ITS OWN PART OF THE ADDRESS, the slugs of the pages above it
     # and then its own, in each edition (`MishkaDocument.Address`).
     test "is at its address among the pages of each edition", %{site: site} do
-      %{en: en, fa: fa} = handbook!(site)
+      %{en: en, he: he} = handbook!(site)
 
       start = page!(site, en, "start", title: "Start", order_position: 5)
-      shoroo = page!(site, fa, "shoroo", title: "شروع", language: "fa", order_position: 5)
+      hatchala = page!(site, he, "hatchala", title: "התחלה", language: "he", order_position: 5)
 
       child =
         page!(site, en, "first-steps",
@@ -513,10 +515,10 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
           order_position: 0
         )
 
-      page!(site, fa, "gam-aval",
-        title: "گام اول",
-        language: "fa",
-        parent_section_id: shoroo.id,
+      page!(site, he, "tzaad-rishon",
+        title: "צעד ראשון",
+        language: "he",
+        parent_section_id: hatchala.id,
         order_position: 0,
         language_group_id: child.language_group_id
       )
@@ -525,12 +527,12 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
       assert offered(frame) == [
                {"en", "/docs/handbook/start/first-steps", "First steps"},
-               {"fa", "/fa/docs/rahnama/shoroo/gam-aval", "گام اول"}
+               {"he", "/he/docs/madrikh/hatchala/tzaad-rishon", "צעד ראשון"}
              ]
     end
 
     test "is each edition's page at the address its document has", %{site: site} do
-      handbook!(site, [path: "/handbook/docs"], path: "/rahnama/docs")
+      handbook!(site, [path: "/handbook/docs"], path: "/madrikh/docs")
 
       frame =
         framed(
@@ -542,7 +544,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
       assert offered(frame) == [
                {"en", "/handbook/docs/install", "Install"},
-               {"fa", "/rahnama/docs/nasb", "نصب"}
+               {"he", "/madrikh/docs/hatkana", "התקנה"}
              ]
     end
 
@@ -600,13 +602,15 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
       handbook!(site)
 
       %{section_bar: bar} =
-        framed(document(site, :section, %{"workspace" => "rahnama", "section" => "nasb"}, "fa"))
+        framed(
+          document(site, :section, %{"workspace" => "madrikh", "section" => "hatkana"}, "he")
+        )
 
-      assert bar.title_path == "/fa/docs"
+      assert bar.title_path == "/he/docs"
 
       assert bar.crumbs == [
-               %{label: "راهنما", path: "/fa/docs/rahnama"},
-               %{label: "نصب", path: nil}
+               %{label: "מדריך", path: "/he/docs/madrikh"},
+               %{label: "התקנה", path: nil}
              ]
     end
 
@@ -621,15 +625,15 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
         framed(document(site, :section, params, language)).section_bar.title
       end
 
-      assert title.("fa", %{"workspace" => "rahnama", "section" => "nasb"}) == "Docs"
+      assert title.("he", %{"workspace" => "madrikh", "section" => "hatkana"}) == "Docs"
 
-      :ok = TranslationsState.put(site.id, "fa", "Docs", "مستندات")
+      :ok = TranslationsState.put(site.id, "he", "Docs", "מסמכים")
 
-      assert title.("fa", %{"workspace" => "rahnama", "section" => "nasb"}) == "مستندات"
+      assert title.("he", %{"workspace" => "madrikh", "section" => "hatkana"}) == "מסמכים"
       assert title.("en", page_params("install")) == "Docs"
 
-      library = framed(given(site, "/:lang/docs", nil, %{"lang" => "fa"}, "fa"))
-      assert library.section_bar.title == "مستندات"
+      library = framed(given(site, "/:lang/docs", nil, %{"lang" => "he"}, "he"))
+      assert library.section_bar.title == "מסמכים"
     end
 
     test "asks the site's translations for the one word it says", %{site: site} do
@@ -795,7 +799,7 @@ defmodule MishkaDocument.Plugins.PageFrameTest do
 
       assert offered(frame) == [
                {"en", "/docs/handbook/install", "Install"},
-               {"fa", "/fa/docs/rahnama/nasb", "نصب"}
+               {"he", "/he/docs/madrikh/hatkana", "התקנה"}
              ]
 
       assert frame.section_bar.title == "Docs"

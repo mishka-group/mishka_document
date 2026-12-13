@@ -1028,17 +1028,17 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
       end
     end
 
-    test "a Persian title is saved with the slug the form showed", ctx do
+    test "an Arabic title is saved with the slug the form showed", ctx do
       {:ok, _setting} =
-        MishkaCmsCore.Settings.put("site.languages", ["fa", "en"], site_id: ctx.site.id)
+        MishkaCmsCore.Settings.put("site.languages", ["ar", "en"], site_id: ctx.site.id)
 
       form = FormInfo.component_id(Section)
       view = open(ctx.site_admin_conn, "#{@dashboard}/sections/#{ctx.version.id}")
 
-      type(view, form, :title, "راهنمای شروع")
+      type(view, form, :title, "دليل البدء")
       slug = shown(view, form, :slug)
 
-      assert slug == "راهنمای-شروع"
+      assert slug == "دليل-البدء"
 
       view
       |> form("##{form}-form", form: %{language: "en"})
@@ -1046,7 +1046,7 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
 
       assert [%{slug: ^slug}] =
                Section
-               |> Ash.Query.filter(title == "راهنمای شروع")
+               |> Ash.Query.filter(title == "دليل البدء")
                |> Ash.read!(tenant: ctx.site.id, actor: ctx.site_admin)
     end
 

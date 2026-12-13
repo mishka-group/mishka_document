@@ -150,7 +150,7 @@ defmodule MishkaDocument.MasterIdentityTest do
         create_workspace!(
           site_id: site_b.id,
           skip_version: true,
-          language: "fa",
+          language: "ar",
           language_group_id: workspace.id
         )
 
@@ -173,14 +173,14 @@ defmodule MishkaDocument.MasterIdentityTest do
           parent_section_id: section.id,
           language_group_id: section.id,
           source_section_id: copied.id,
-          language: "fa"
+          language: "ar"
         )
 
       note = create_note!(site_id: site_b.id, section_id: section.id)
       tag = create_document_tag!(site_id: site_b.id)
 
       tag_translation =
-        create_document_tag!(site_id: site_b.id, language: "fa", language_group_id: tag.id)
+        create_document_tag!(site_id: site_b.id, language: "ar", language_group_id: tag.id)
 
       create_section_tag!(section_id: section.id, tag_id: tag.id)
 
@@ -642,7 +642,7 @@ defmodule MishkaDocument.MasterIdentityTest do
             workspace_version_id: a.version.id,
             title: "T",
             slug: "t-#{System.unique_integer([:positive])}",
-            language: "fa"
+            language: "ar"
           },
           extra
         )
@@ -654,7 +654,7 @@ defmodule MishkaDocument.MasterIdentityTest do
             workspace_version_id: a.version.id,
             title: "D",
             slug: "d-#{System.unique_integer([:positive])}",
-            language: "fa",
+            language: "ar",
             change_version: "0.0.1",
             version_increment_type: :minor
           },
@@ -683,7 +683,7 @@ defmodule MishkaDocument.MasterIdentityTest do
            name: "W",
            slug: "w-x",
            status: :active,
-           language: "fa",
+           language: "ar",
            language_group_id: b.workspace.id
          }, :language_group_id},
         {Section, :create, section.(%{workspace_version_id: b.version.id}),
@@ -719,7 +719,7 @@ defmodule MishkaDocument.MasterIdentityTest do
          %{new_version_id: b.version.id, source_version_id: a.version.id}, :new_version_id},
         {WorkspaceVersionLineage, :create,
          %{new_version_id: a.version.id, source_version_id: b.version.id}, :source_version_id},
-        {Tag, :create, %{name: "G", slug: "g-x", language: "fa", language_group_id: b.tag.id},
+        {Tag, :create, %{name: "G", slug: "g-x", language: "ar", language_group_id: b.tag.id},
          :language_group_id},
         {SectionView, :create, %{section_id: b.section.id, ip_address: "203.0.113.9"},
          :section_id}
@@ -815,7 +815,7 @@ defmodule MishkaDocument.MasterIdentityTest do
                    name: "W2",
                    slug: "w-own",
                    status: :active,
-                   language: "fa",
+                   language: "ar",
                    language_group_id: a.workspace.id
                  },
                  actor,
@@ -826,7 +826,7 @@ defmodule MishkaDocument.MasterIdentityTest do
                create_as(
                  Tag,
                  :create,
-                 %{name: "G2", slug: "g-own", language: "fa", language_group_id: a.tag.id},
+                 %{name: "G2", slug: "g-own", language: "ar", language_group_id: a.tag.id},
                  actor,
                  a.site.id
                )
@@ -842,7 +842,7 @@ defmodule MishkaDocument.MasterIdentityTest do
                    language_group_id: a.section.id,
                    title: "Own",
                    slug: "own-section",
-                   language: "fa"
+                   language: "ar"
                  },
                  actor,
                  a.site.id
@@ -873,7 +873,7 @@ defmodule MishkaDocument.MasterIdentityTest do
                    workspace_version_id: a.version.id,
                    title: "D",
                    slug: "d-own-creator",
-                   language: "fa",
+                   language: "ar",
                    change_version: "0.0.1",
                    version_increment_type: :minor,
                    created_by_user_id: a.user.id
@@ -894,7 +894,7 @@ defmodule MishkaDocument.MasterIdentityTest do
                    workspace_version_id: a.version.id,
                    title: "D",
                    slug: "d-master-creator",
-                   language: "fa",
+                   language: "ar",
                    change_version: "0.0.1",
                    version_increment_type: :minor,
                    created_by_user_id: master().id
