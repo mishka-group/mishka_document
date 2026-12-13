@@ -31,7 +31,6 @@ defmodule MishkaDocument.Tag do
   use MishkaGervaz.Messages, backend: MishkaCmsCore.Gettext
   import Phoenix.Component, only: [sigil_H: 2]
   import MishkaGervaz.UIAdapters.Tailwind, only: [cell_stacked: 1, cell_stats: 1]
-  alias Ecto.Adapters.SQL
   alias MishkaCmsCore.Localized
   alias MishkaCmsCore.Runtime.Helpers
   alias MishkaCmsCore.Runtime.Languages
@@ -289,15 +288,7 @@ defmodule MishkaDocument.Tag do
         end
 
         filter :language, :select do
-          options fn ->
-            case SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_document_tags WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaDocument.Resources.Helpers.Languages.options/1
 
           ui do
             prompt dgettext_noop("mishka_gervaz", "All Languages")
@@ -433,15 +424,7 @@ defmodule MishkaDocument.Tag do
         field :language, :combobox do
           required true
 
-          options fn ->
-            case SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_document_tags WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaDocument.Resources.Helpers.Languages.options/1
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Language") end
