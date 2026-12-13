@@ -17,7 +17,6 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.Index do
   alias MishkaCmsCoreWeb.Live.Admin.Components.ActivityFeed
   alias MishkaCmsCoreWeb.Live.Admin.Components.ExtensionInstallerPanel
   alias MishkaCmsCoreWeb.Live.Admin.Components.KitUpgradePanel
-  alias MishkaDocument.Kit
   alias MishkaDocumentWeb.Live.Admin.Dashboard.Home.StatsLive
   alias MishkaGervaz.Table.Web.UrlSync
   alias Phoenix.LiveView.AsyncResult
@@ -64,7 +63,8 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.Index do
       |> then(&ExtensionInstallerPanel.start_on(&1, &1.assigns.provision_site_id))
       |> gate()
       |> KitUpgradePanel.setup(
-        bundle: Kit.bundle_path(),
+        kit: "mishka_document",
+        app: "mishka_document",
         noun: gettext("document components"),
         pages: &MishkaDocument.Provision.sample_pages/2,
         draft_label: gettext("Documentation sample page")
