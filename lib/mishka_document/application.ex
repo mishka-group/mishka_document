@@ -89,10 +89,13 @@ defmodule MishkaDocument.Application do
   @highlight_supervisor {Task.Supervisor, name: MishkaDocument.HighlightSupervisor}
 
   # The writes an agent receipt can be kept for (an `agent:operations` plugin, see
-  # `MishkaCmsCore.Agent.Operation`), and the public reads an agent may call with no sign-in
-  # through the CMS hub (a `hub:tools` plugin, `MishkaDocument.Plugins.HubTools`).
+  # `MishkaCmsCore.Agent.Operation`), every action an agent may call as the person it acts for (an
+  # `agent:actions` plugin, `MishkaDocument.Plugins.AgentActions`), and the public reads an agent
+  # may call with no sign-in through the CMS hub (a `hub:tools` plugin,
+  # `MishkaDocument.Plugins.HubTools`).
   @agent_plugins [
     MishkaDocument.Plugins.AgentOperations,
+    MishkaDocument.Plugins.AgentActions,
     MishkaDocument.Plugins.HubTools
   ]
 
