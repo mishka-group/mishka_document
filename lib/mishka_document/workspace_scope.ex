@@ -28,7 +28,7 @@ defmodule MishkaDocument.WorkspaceScope do
   @spec scope_to_masters(Ash.Query.t(), map()) :: Ash.Query.t()
   defdelegate scope_to_masters(query, state), to: LanguageEditions
 
-  @doc "Loads how far along each of a workspace's sibling editions is, so a chip can read `FA · 76%`."
+  @doc "Loads how far along each of a workspace's sibling editions is, so a chip can read `AR · 76%`."
   @spec load_edition_progress(Ash.Query.t(), map()) :: Ash.Query.t()
   def load_edition_progress(query, state) do
     LanguageEditions.load_variants(query, state, [:health_metrics])

@@ -587,7 +587,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
             {dgettext("mishka_gervaz", "Language editions")}
           </span>
 
-          <%!-- The card names its own language first, as the banner does: a row reading only "FA" says
+          <%!-- The card names its own language first, as the banner does: a row reading only "AR" says
                 which edition exists but not which one you are looking at. --%>
           <span class={[
             "inline-flex flex-none items-center gap-1 rounded-[20px] border px-2 py-[3px] text-[9.5px] font-bold",
@@ -849,7 +849,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
 
   The collapsing rule and the self-join are `MishkaCmsCore.LanguageEditions`', shared with every other
   translatable admin list. What is workspace-specific is only what a chip shows beyond its language:
-  its own accent, and how far along that edition is, so the chip can read `FA · 76%`.
+  its own accent, and how far along that edition is, so the chip can read `AR · 76%`.
   """
   @spec editions(map()) :: [map()]
   def editions(record) do
