@@ -428,7 +428,7 @@ defmodule MishkaDocument.Tag do
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Language") end
-            placeholder fn -> dgettext("mishka_gervaz", "en, fa, ar, ...") end
+            placeholder fn -> dgettext("mishka_gervaz", "en, de, es, ...") end
 
             description fn ->
               dgettext(
@@ -978,7 +978,7 @@ defmodule MishkaDocument.Tag do
       public? true
       default "en"
       constraints trim?: true, max_length: 10
-      description "Primary language of the tag (ISO 639-1 code, e.g., en, fa, ar, ru)"
+      description "Primary language of the tag (a language tag, e.g., en, de, pt-BR)"
     end
 
     attribute :language_group_id, :uuid do

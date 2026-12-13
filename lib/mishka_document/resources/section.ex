@@ -1113,7 +1113,7 @@ defmodule MishkaDocument.Section do
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Language") end
-            placeholder "en, fa, ar, ..."
+            placeholder "en, de, es, ..."
 
             description fn ->
               dgettext(
@@ -2467,7 +2467,7 @@ defmodule MishkaDocument.Section do
       public? true
       default "en"
       constraints trim?: true, max_length: 10
-      description "Primary language of the section (ISO 639-1 code, e.g., en, fa, ar, ru)"
+      description "Primary language of the section (a language tag, e.g., en, de, pt-BR)"
     end
 
     attribute :language_group_id, :uuid do
