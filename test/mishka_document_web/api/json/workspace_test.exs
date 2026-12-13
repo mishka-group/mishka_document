@@ -594,6 +594,37 @@ defmodule MishkaDocumentWeb.Api.Json.WorkspaceTest do
 
         assert response2.status == 404
       end
+
+      test "an original whose translation is live is refused in plain text, naming the language",
+           %{master_user: master_user, site: site} do
+        token = sign_in_master(master_user)
+        original = create_workspace!(site_id: site.id)
+
+        create_workspace!(
+          site_id: site.id,
+          slug: "#{original.slug}-ar",
+          language: "ar",
+          language_group_id: original.id
+        )
+
+        response =
+          make_api_request(
+            "#{@api_master_path}/#{original.id}/archive",
+            %{},
+            method: :delete,
+            headers: [{"authorization", "Bearer #{token}"}, {"x-no-tenant", "true"}]
+          )
+
+        assert response.status == 400
+        %{"errors" => errors} = Jason.decode!(response.resp_body)
+        assert %{"detail" => detail} = Enum.find(errors, &(&1["code"] == "invalid_attribute"))
+
+        refute String.contains?(detail, ["\u2066", "\u2067", "\u2068", "\u2069"]),
+               "the API's detail carries bidi isolates: #{inspect(detail)}"
+
+        assert detail =~
+                 ~r/\AThis is the original English version\. Its Arabic translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\.\z/
+      end
     end
 
     describe "ARCHIVED - Working with archived records" do

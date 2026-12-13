@@ -25,6 +25,8 @@ defmodule MishkaDocument do
   end
 
   json_api do
+    error_handler {MishkaCmsCore.JsonApiErrors, :plain, []}
+
     open_api do
       tag "MishkaDocument"
       group_by :domain
