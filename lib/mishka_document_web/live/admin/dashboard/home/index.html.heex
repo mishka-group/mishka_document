@@ -289,7 +289,7 @@ SPDX-License-Identifier: Apache-2.0
               <span class="flex-1"></span>
 
               <span class="text-[10.5px] font-medium text-[#a8a5a0]">
-                {Calendar.strftime(issue.inserted_at, "%Y-%m-%d")}
+                {Localized.date(issue.inserted_at)}
               </span>
 
               <span :if={@issues_archive_status == :archived} class="flex items-center gap-1">

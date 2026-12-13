@@ -13,6 +13,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.NoteDraft.Index do
 
   alias MishkaCmsCore.Accounts.Helper
   alias MishkaCmsCore.Accounts.User
+  alias MishkaCmsCore.Localized
   alias MishkaCmsCoreWeb.Templates.CardChrome
   alias MishkaCmsCoreWeb.Templates.VersionHistory
   alias MishkaDocument.Resources.Helpers.Labels
@@ -283,7 +284,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.NoteDraft.Index do
           <span class="font-semibold text-gray-500">{gettext("Applied:")}</span>
           <p class="text-gray-900">
             {if @nd.applied_at,
-              do: Calendar.strftime(@nd.applied_at, "%Y-%m-%d %H:%M"),
+              do: Localized.datetime(@nd.applied_at),
               else: gettext("Not applied")}
           </p>
         </div>
@@ -328,7 +329,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.NoteDraft.Index do
       <% end %>
       <div class="flex items-center justify-between mt-2">
         <div class="text-xs text-gray-500">
-          {gettext("Created: %{date}", date: Calendar.strftime(@nd.inserted_at, "%Y-%m-%d %H:%M"))}
+          {gettext("Created: {$date}", date: Localized.datetime(@nd.inserted_at, :short))}
         </div>
         <div class="flex items-center gap-2">
           <%= if @nd.section_draft_id do %>
