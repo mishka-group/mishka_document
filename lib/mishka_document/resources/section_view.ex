@@ -58,7 +58,11 @@ defmodule MishkaDocument.SectionView do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Lists the views of pages: a master every site's, a site admin its own site's"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     create :create do
       description "Track a page view (upserts automatically - no duplicates)"

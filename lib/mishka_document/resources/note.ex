@@ -404,7 +404,11 @@ defmodule MishkaDocument.Note do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Lists the notes of the site's pages (tenant users)"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 

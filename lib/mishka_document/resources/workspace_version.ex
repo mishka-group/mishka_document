@@ -576,7 +576,11 @@ defmodule MishkaDocument.WorkspaceVersion do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Lists the versions of the site's documents (tenant users)"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 

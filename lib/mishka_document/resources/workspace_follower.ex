@@ -67,7 +67,13 @@ defmodule MishkaDocument.WorkspaceFollower do
   end
 
   actions do
-    defaults [:read, :destroy]
+    defaults [:destroy]
+
+    read :read do
+      description "Lists follows of documents: a person's own, or every one of a site for its workspace area"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept [:workspace_id, :follower_user_id, :notification_enabled]
 

@@ -1065,6 +1065,7 @@ defmodule MishkaDocument.Workspace do
 
   actions do
     read :read do
+      description "Lists the site's documents (tenant users)"
       primary? true
 
       pagination offset?: true,

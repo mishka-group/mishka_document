@@ -1149,7 +1149,11 @@ defmodule MishkaDocument.SectionDraft do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Lists the site's page drafts (tenant users)"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 

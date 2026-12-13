@@ -591,7 +591,11 @@ defmodule MishkaDocument.Issue do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Lists the issues reported on the site's pages and notes (tenant users)"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 

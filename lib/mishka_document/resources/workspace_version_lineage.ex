@@ -94,7 +94,11 @@ defmodule MishkaDocument.WorkspaceVersionLineage do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Lists which of the site's versions were cloned from which (tenant users)"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 
