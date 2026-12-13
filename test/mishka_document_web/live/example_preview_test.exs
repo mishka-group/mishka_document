@@ -151,6 +151,24 @@ defmodule MishkaDocumentWeb.Test.ExamplePreviewTest do
       assert has_element?(view, "#doc-example-live")
     end
 
+    test "reads in its page's language, for Localize and for Gettext", %{conn: conn, site: site} do
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "ar"], site_id: site.id)
+
+      on_exit(fn ->
+        MishkaCmsCore.Runtime.States.SettingsState.delete(site.id, "site.languages")
+      end)
+
+      version = version!(site, language: "ar", slug: "dalil")
+      page = page!(site, version, @content, language: "ar")
+
+      {:ok, view, _html} = live(conn, "/_preview/doc-example/section/#{page.id}/0")
+      {:dictionary, dictionary} = Process.info(view.pid, :dictionary)
+
+      assert %Localize.LanguageTag{} = tag = Keyword.fetch!(dictionary, :localize_locale)
+      assert Localize.LanguageTag.to_string(tag) == "ar"
+      assert {Gettext, "ar"} in dictionary
+    end
+
     test "is never indexed, and is served a strict policy of its own", %{conn: conn, site: site} do
       page = page!(site, version!(site), @content)
 

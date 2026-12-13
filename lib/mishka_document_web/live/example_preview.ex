@@ -72,7 +72,7 @@ defmodule MishkaDocumentWeb.Live.ExamplePreview do
          {:ok, html, language} <- read(kind, id, visitor, site_id),
          %{} = example <- example(html, source) do
       language = language || Languages.primary(site_id)
-      Gettext.put_locale(language)
+      :ok = Languages.speak(language)
 
       # The host's root layout reads `:current_site`, `:page`, `:page_seo` and `:runtime_page`.
       # credo:disable-for-lines:10 Jump.CredoChecks.UnusedLiveViewAssign
