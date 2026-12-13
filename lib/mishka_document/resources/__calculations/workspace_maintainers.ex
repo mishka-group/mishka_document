@@ -13,7 +13,7 @@ defmodule MishkaDocument.Resources.Calculations.WorkspaceMaintainers do
   Returns a map with:
   - `count` - number of unique maintainers, at most 100
   - `maintainers` - list of `%{"user_id", "email", "name"}`: the 100 who wrote most recently,
-    listed by `"name"`, then `"user_id"`
+    listed by `"name"` in the reader's alphabet (CLDR collation), then `"user_id"`
 
   `"email"` is the address when the reader may see it — a master sees everyone's, a site user its
   own site's — and `nil` otherwise. `"name"` is what a screen shows: the email, "Master" for a
@@ -28,6 +28,7 @@ defmodule MishkaDocument.Resources.Calculations.WorkspaceMaintainers do
 
   alias Ecto.Adapters.SQL
   alias MishkaCmsCore.Accounts.Helper
+  alias MishkaCmsCore.Localized
 
   @repo Application.compile_env!(:mishka_cms_core, :repo)
 
@@ -85,12 +86,17 @@ defmodule MishkaDocument.Resources.Calculations.WorkspaceMaintainers do
   end
 
   defp seen_by(%{"maintainers" => maintainers} = info, reader) do
-    listed =
-      maintainers
-      |> Enum.map(&maintainer(&1, reader))
-      |> Enum.sort_by(&{String.downcase(&1["name"]), &1["user_id"]})
+    %{info | "maintainers" => maintainers |> Enum.map(&maintainer(&1, reader)) |> order()}
+  end
 
-    %{info | "maintainers" => listed}
+  @doc false
+  # Orders the listed people by name in the reader's alphabet (CLDR collation, so "Émile" comes
+  # before "Zoë"), then by user id for names that read the same.
+  @spec order([map()]) :: [map()]
+  def order(listed) do
+    listed
+    |> Enum.sort_by(& &1["user_id"])
+    |> Localized.sort_by(& &1["name"])
   end
 
   defp maintainer(%{"user_id" => id, "email" => email, "site_id" => site_id}, reader) do
