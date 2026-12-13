@@ -755,7 +755,9 @@ defmodule MishkaDocument.Test.WorkspaceVersionCloneTest do
       pages = count(Section, site)
 
       assert {:error, %Ash.Error.Invalid{} = error} = destroy(source, admin)
-      assert Exception.message(error) =~ "1.0.0, cloned from this version, is the latest"
+
+      assert unmarked(Exception.message(error)) =~
+               "1.0.0, cloned from this version, is the latest"
 
       refute gone?(source) or gone?(child) or gone?(grandchild)
       assert count(Section, site) == pages

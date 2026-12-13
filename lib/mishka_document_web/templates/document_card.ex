@@ -1076,9 +1076,9 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
     ~H"""
     <div class="mt-[18px] flex flex-wrap items-center justify-between gap-3">
       <span class="text-[12px] font-medium text-[#a8a5a0]">
-        {dgettext("mishka_gervaz", "Showing %{count}", count: @shown)} · {dgettext(
+        {dgettext("mishka_gervaz", "Showing {$count}", count: @shown)} · {dgettext(
           "mishka_gervaz",
-          "Page %{page} of %{total}",
+          "Page {$page} of {$total}",
           page: @page,
           total: @total_pages
         )}

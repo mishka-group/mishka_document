@@ -186,7 +186,7 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
       assert Enum.any?(
                errors,
                &(&1.field == :parent_section_id and
-                   &1.message ==
+                   unmarked(&1.message) ==
                      "That section belongs to another workspace version. Choose one from the same version.")
              )
 
@@ -200,7 +200,8 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
       assert Enum.any?(
                errors,
                &(&1.field == :source_section_id and
-                   &1.message == "That section is not in another version of this workspace.")
+                   unmarked(&1.message) ==
+                     "That section is not in another version of this workspace.")
              )
     end
   end
@@ -222,7 +223,7 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
       assert Enum.any?(
                errors,
                &(&1.field == :parent_section_id and
-                   &1.message ==
+                   unmarked(&1.message) ==
                      "[fa] That [fa] section belongs to another workspace version. Choose one from the same version.")
              )
 
@@ -236,7 +237,7 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
       assert Enum.any?(
                errors,
                &(&1.field == :source_section_id and
-                   &1.message ==
+                   unmarked(&1.message) ==
                      "[fa] That [fa] section is not in another version of this workspace.")
              )
     end
@@ -250,7 +251,7 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
         |> Ash.Changeset.new()
         |> Ash.Changeset.force_change_attribute(:parent_section_id, Ash.UUID.generate())
 
-      assert SameWorkspaceVersion.validate(changeset, opts, %{}) ==
+      assert words(SameWorkspaceVersion.validate(changeset, opts, %{})) ==
                {:error,
                 field: :parent_section_id, message: "[fa] That [fa] section is no longer here."}
     end
@@ -350,7 +351,7 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
         |> Ash.Changeset.new()
         |> Ash.Changeset.force_change_attribute(opts[:field], Ash.UUID.generate())
 
-      assert SameWorkspaceVersion.validate(changeset, opts, %{}) ==
+      assert words(SameWorkspaceVersion.validate(changeset, opts, %{})) ==
                {:error, field: opts[:field], message: "That #{opts[:label]} is no longer here."}
     end
   end
@@ -376,4 +377,7 @@ defmodule MishkaDocument.WorkspaceVersionLinksTest do
     for %{validation: {SameWorkspaceVersion, opts}} <- Ash.Resource.Info.validations(resource),
         do: opts[:field]
   end
+
+  # A refusal as its words read, the bidi isolates of its formatted message taken out.
+  defp words({:error, refusal}), do: {:error, Keyword.update!(refusal, :message, &unmarked/1)}
 end

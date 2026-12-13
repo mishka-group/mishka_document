@@ -652,12 +652,12 @@ defmodule MishkaDocument.Test.WorkspaceTest do
       # Refused for this reason, and not for another the same call could run into.
       defp refused?({:error, %Ash.Error.Invalid{} = error}, :archive),
         do:
-          Exception.message(error) =~
+          unmarked(Exception.message(error)) =~
             ~r/This is the original English version\. Its Persian translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\./
 
       defp refused?({:error, %Ash.Error.Invalid{} = error}, :destroy),
         do:
-          Exception.message(error) =~
+          unmarked(Exception.message(error)) =~
             "This is the original English version. Its Persian translation is still live, so " <>
               "it can't be deleted yet. Archive or delete that translation first, then this one."
 
@@ -750,7 +750,7 @@ defmodule MishkaDocument.Test.WorkspaceTest do
         assert {:error, %Ash.Error.Invalid{} = error} =
                  Ash.update(archived_fa, action: :unarchive, tenant: site.id, actor: tenant_user)
 
-        assert Exception.message(error) =~
+        assert unmarked(Exception.message(error)) =~
                  "This is the Persian translation. Its original English version is archived, " <>
                    "so it can't be restored yet. Restore the original first, then this one."
 
@@ -778,7 +778,7 @@ defmodule MishkaDocument.Test.WorkspaceTest do
         assert {:error, %Ash.Error.Invalid{} = error} =
                  Ash.update(archived_fa, action: :unarchive, tenant: site.id, actor: tenant_user)
 
-        assert Exception.message(error) =~
+        assert unmarked(Exception.message(error)) =~
                  "This is the Persian translation. Its original version has been deleted for " <>
                    "good, so it can't be restored. It can only be deleted for good."
       end
@@ -1392,7 +1392,8 @@ defmodule MishkaDocument.Test.WorkspaceTest do
         {cards, statements} = with_queries(fn -> StatsLive.cards(admin) end)
 
         assert Enum.map(cards, & &1.id) == ~w(documents contributors completion last-updated)
-        assert %{value: "1", note: "+1 this week"} = Enum.find(cards, &(&1.id == "documents"))
+        assert %{value: "1", note: note} = Enum.find(cards, &(&1.id == "documents"))
+        assert unmarked(note) == "+1 this week"
         assert %{value: "0%"} = Enum.find(cards, &(&1.id == "completion"))
         assert length(statements) == 3, Enum.join(statements, "\n\n")
       end

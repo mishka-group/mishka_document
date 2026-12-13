@@ -30,6 +30,7 @@ defmodule MishkaDocument.ConnCase do
       import Phoenix.ConnTest
       import MishkaCmsCore.ConnCase
       import MishkaCmsCore.Test.Factory
+      import MishkaCmsCore.Test.Text
       import MishkaDocument.ConnCase
     end
   end
@@ -90,5 +91,41 @@ defmodule MishkaDocument.ConnCase do
       nil ->
         false
     end
+  end
+
+  @doc """
+  `Phoenix.LiveViewTest.has_element?/3` for words a formatted message wrote: whether an element
+  matching `selector` reads `text` (a string it contains, or a regex), its bidi isolates and runs
+  of white space taken out (`MishkaCmsCore.Test.Text.unmarked/1`).
+  """
+  @spec has_text?(Phoenix.LiveViewTest.View.t(), String.t(), String.t() | Regex.t()) :: boolean()
+  def has_text?(view, selector, text) do
+    view
+    |> Phoenix.LiveViewTest.render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query(selector)
+    |> Enum.any?(&(&1 |> LazyHTML.text() |> plain_words() |> Kernel.=~(text)))
+  end
+
+  @doc """
+  The `attribute` of the first element matching `selector`, without its bidi isolates: what a
+  `data-confirm` asks, read as words. `nil` when no element matches or it has no such attribute.
+  """
+  @spec attribute_text(Phoenix.LiveViewTest.View.t(), String.t(), String.t()) :: String.t() | nil
+  def attribute_text(view, selector, attribute) do
+    view
+    |> Phoenix.LiveViewTest.render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query(selector)
+    |> LazyHTML.attribute(attribute)
+    |> List.first()
+    |> MishkaCmsCore.Test.Text.unmarked()
+  end
+
+  defp plain_words(text) do
+    text
+    |> String.replace(~r/\s+/u, " ")
+    |> String.trim()
+    |> MishkaCmsCore.Test.Text.unmarked()
   end
 end

@@ -240,7 +240,7 @@ defmodule MishkaDocument.NoteDraft do
               title: record.title,
               order:
                 (is_integer(order) && order > 0 &&
-                   dgettext("mishka_gervaz", "Order %{order}", order: order)) || nil
+                   dgettext("mishka_gervaz", "Order {$order}", order: order)) || nil
             }
 
             ~H"""
@@ -366,7 +366,7 @@ defmodule MishkaDocument.NoteDraft do
               id: record.id,
               creator: creator(record),
               updated:
-                dgettext("mishka_gervaz", "Updated %{date}",
+                dgettext("mishka_gervaz", "Updated {$date}",
                   date: Labels.inserted_on(record.updated_at)
                 )
             }

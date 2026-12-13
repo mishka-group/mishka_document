@@ -727,7 +727,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
         <div class="mb-3 flex items-center gap-2">
           <.icon name="hero-document-text" class="size-[15px] text-[#5b57d6]" />
           <span class="text-[12.5px] font-bold text-[#1b1a18]">
-            {gettext("Notes (%{count})", count: length(@notes))}
+            {gettext("Notes ({$count})", count: length(@notes))}
           </span>
         </div>
         <%= if @notes_loading do %>
@@ -1328,7 +1328,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
     event_title(event.data, ["title", "name"]) ||
       version_title(event.data) ||
       event_title(event.metadata, ["title", "name"]) ||
-      gettext("%{resource} Record", resource: format_resource(event.resource))
+      gettext("{$resource} Record", resource: format_resource(event.resource))
   end
 
   defp event_title(map, keys) when is_map(map), do: Enum.find_value(keys, &Map.get(map, &1))

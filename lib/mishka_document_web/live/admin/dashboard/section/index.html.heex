@@ -96,7 +96,7 @@ SPDX-License-Identifier: Apache-2.0
               </span>
               <span class="inline-flex items-center gap-1.5 rounded-lg border border-[#eceae4] bg-[#f6f5f2] px-2.5 py-[5px] text-[11.5px] font-semibold text-[#8a877f]">
                 <.icon name="hero-clock" class="size-[13px]" />
-                {gettext("Updated %{date}",
+                {gettext("Updated {$date}",
                   date: Localized.date(@workspace.updated_at, :yMMMd)
                 )}
               </span>
@@ -336,7 +336,7 @@ SPDX-License-Identifier: Apache-2.0
                         "/admin/dashboard/document/workspace-version/#{@workspace.id}"
                       )
                     }
-                    title={gettext("ID: %{id}", id: version.id)}
+                    title={gettext("ID: {$id}", id: version.id)}
                     class={[
                       "inline-flex items-center gap-1 rounded-lg border px-2.5 py-[5px] font-['Space_Grotesk'] text-[11px] font-bold transition-colors",
                       (version.id == @selected_version_id &&
@@ -351,7 +351,7 @@ SPDX-License-Identifier: Apache-2.0
                   </.link>
                   <span
                     :if={!@workspace_admin?}
-                    title={gettext("ID: %{id}", id: version.id)}
+                    title={gettext("ID: {$id}", id: version.id)}
                     class={[
                       "inline-flex items-center gap-1 rounded-lg border px-2.5 py-[5px] font-['Space_Grotesk'] text-[11px] font-bold",
                       (version.id == @selected_version_id &&
@@ -372,13 +372,13 @@ SPDX-License-Identifier: Apache-2.0
                   }
                   class="px-1 py-[5px] text-[11px] font-semibold text-[#a8a5a0] transition-colors hover:text-[#4f4bcc]"
                 >
-                  {gettext("+%{count} more", count: length(versions) - 5)}
+                  {gettext("+{$count} more", count: length(versions) - 5)}
                 </.link>
                 <span
                   :if={!@workspace_admin? && length(versions) > 5}
                   class="px-1 py-[5px] text-[11px] font-semibold text-[#a8a5a0]"
                 >
-                  {gettext("+%{count} more", count: length(versions) - 5)}
+                  {gettext("+{$count} more", count: length(versions) - 5)}
                 </span>
               </div>
             </div>
@@ -538,7 +538,7 @@ SPDX-License-Identifier: Apache-2.0
               :if={length(maintainers) > 8}
               class="pt-0.5 text-[11px] font-semibold text-[#a8a5a0]"
             >
-              {gettext("+%{count} more", count: length(maintainers) - 8)}
+              {gettext("+{$count} more", count: length(maintainers) - 8)}
             </p>
           </div>
         </div>

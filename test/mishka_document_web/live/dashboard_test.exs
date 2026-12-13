@@ -332,7 +332,7 @@ defmodule MishkaDocumentWeb.Test.DashboardTest do
     html = render_async(view, 5_000)
 
     assert has_element?(view, ~s([data-role="seccard"] [data-role="sec-preview"]), text)
-    assert has_element?(view, ~s([data-role="seccard"] [data-role="sec-words"]), "6 words")
+    assert has_text?(view, ~s([data-role="seccard"] [data-role="sec-words"]), "6 words")
     refute html =~ "&lt;p"
 
     row =
@@ -514,7 +514,7 @@ defmodule MishkaDocumentWeb.Test.DashboardTest do
   end
 
   defp text(card, selector),
-    do: card |> LazyHTML.query(selector) |> LazyHTML.text() |> String.trim()
+    do: card |> LazyHTML.query(selector) |> LazyHTML.text() |> String.trim() |> unmarked()
 
   defp archived_issue!(site) do
     issue = create_issue!(site_id: site.id)

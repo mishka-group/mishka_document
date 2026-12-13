@@ -1267,7 +1267,7 @@ defmodule MishkaDocument.Section do
             description fn ->
               dgettext(
                 "mishka_gervaz",
-                "A title replaces the page's title; meta and link tags each replace the default with the same name. A value may name a variable such as {{page.title}}."
+                "A title replaces the page's title; meta and link tags each replace the default with the same name. A value may name a variable such as \\{\\{page.title\\}\\}."
               )
             end
           end

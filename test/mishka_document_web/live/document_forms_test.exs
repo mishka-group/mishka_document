@@ -639,7 +639,7 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
       |> form("##{form}-form", form: %{title: "Stray", slug: "stray", language: "en"})
       |> render_submit()
 
-      assert has_element?(
+      assert has_text?(
                view,
                "##{form}-form",
                "That section belongs to another workspace version."

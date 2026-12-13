@@ -143,6 +143,7 @@ defmodule MishkaDocument.Plugins.PageSeo do
 
   require Ash.Query
 
+  alias MishkaCmsCore.Localized
   alias MishkaCmsCore.Runtime.{Languages, PageEditions, Seo}
   alias MishkaCmsCore.Settings
   alias MishkaDocument.{Address, ContentText, PageSource, Provision, Section, Workspace}
@@ -340,7 +341,7 @@ defmodule MishkaDocument.Plugins.PageSeo do
 
   # What a share card (`MishkaCmsCore.Runtime.ShareCard`) shows of it: "Documentation" above a
   # document's front page, the document's name above one of its pages — and the group it is filed
-  # under, where it is under one — and the version.
+  # under, where it is under one — and the version, as plain text: a card is a picture, not a page.
   defp card(workspace, %{page?: true} = record) do
     case group(record) do
       nil -> %{eyebrow: workspace.name, meta: version(record)}
@@ -351,7 +352,7 @@ defmodule MishkaDocument.Plugins.PageSeo do
   defp card(_workspace, record), do: %{eyebrow: gettext("Documentation"), meta: version(record)}
 
   defp version(%{version: version}) when is_binary(version) and version != "",
-    do: [gettext("Version %{version}", version: version)]
+    do: [Localized.plain("default", gettext_noop("Version {$version}"), version: version)]
 
   defp version(_no_version), do: []
 

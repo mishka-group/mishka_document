@@ -1367,12 +1367,11 @@ defmodule MishkaDocument.WorkspaceVersion do
   """
   @spec delete_confirm(map()) :: String.t()
   def delete_confirm(%{clone_numbers: [_ | _] = clones, version_number: number}) do
-    ngettext(
-      "Warning: deleting %{version} also deletes 1 version cloned from it — %{clones} — with all its pages and notes. This cannot be undone.",
-      "Warning: deleting %{version} also deletes %{count} versions cloned from it — %{clones} — with all their pages and notes. This cannot be undone.",
-      length(clones),
+    gettext(
+      ".input {$count :number}\n.match $count\none {{Warning: deleting {$version} also deletes 1 version cloned from it — {$clones} — with all its pages and notes. This cannot be undone.}}\n* {{Warning: deleting {$version} also deletes {$count} versions cloned from it — {$clones} — with all their pages and notes. This cannot be undone.}}",
       version: number,
-      clones: Enum.join(clones, ", ")
+      clones: Enum.join(clones, ", "),
+      count: length(clones)
     )
   end
 
@@ -1385,7 +1384,7 @@ defmodule MishkaDocument.WorkspaceVersion do
   @spec detach_confirm(map()) :: String.t()
   def detach_confirm(version) do
     gettext(
-      "%{version} will no longer be tied to %{source}; deleting %{source} will not delete it.",
+      "{$version} will no longer be tied to {$source}; deleting {$source} will not delete it.",
       version: version.version_number,
       source: source_number(version)
     )

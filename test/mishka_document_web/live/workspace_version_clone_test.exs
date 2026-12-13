@@ -172,8 +172,8 @@ defmodule MishkaDocumentWeb.Test.WorkspaceVersionCloneTest do
 
     html = render_async(view, 10_000)
 
-    assert html =~ "Version 0.0.10 created from 0.0.9"
-    assert html =~ "2 pages, 1 note copied"
+    assert unmarked(html) =~ "Version 0.0.10 created from 0.0.9"
+    assert unmarked(html) =~ "2 pages, 1 note copied"
     refute has_element?(view, @modal)
 
     assert %WorkspaceVersion{} =
@@ -206,7 +206,7 @@ defmodule MishkaDocumentWeb.Test.WorkspaceVersionCloneTest do
     html = render_async(view, 10_000)
 
     assert has_element?(view, @modal)
-    assert html =~ "Version number must be unique within a workspace."
+    assert unmarked(html) =~ "Version number must be unique within a workspace."
     refute has_element?(view, "#clone-version-submit[disabled]")
     assert length(versions(workspace, site)) == 1
   end
@@ -278,8 +278,8 @@ defmodule MishkaDocumentWeb.Test.WorkspaceVersionCloneTest do
 
       html = render(view)
 
-      assert html =~ "Version 1.0.0 created from 0.0.9"
-      assert html =~ "2 pages, 1 note copied"
+      assert unmarked(html) =~ "Version 1.0.0 created from 0.0.9"
+      assert unmarked(html) =~ "2 pages, 1 note copied"
 
       copy = Enum.find(versions(workspace, site), &(&1.version_number == "1.0.0"))
       assert copy.source_version_id == source.id
@@ -303,7 +303,7 @@ defmodule MishkaDocumentWeb.Test.WorkspaceVersionCloneTest do
 
       html = render(view)
 
-      assert html =~ "Workspace version created successfully"
+      assert unmarked(html) =~ "Workspace version created successfully"
 
       copy = Enum.find(versions(workspace, site), &(&1.version_number == "2.0.0"))
       assert copy.source_version_id == nil
@@ -403,6 +403,7 @@ defmodule MishkaDocumentWeb.Test.WorkspaceVersionCloneTest do
       |> LazyHTML.query(selector)
       |> LazyHTML.attribute("data-confirm")
       |> List.first()
+      |> unmarked()
     end
 
     defp clone!(source, actor, number) do

@@ -379,7 +379,7 @@ defmodule MishkaDocument.SectionDraft do
               id: record.id,
               creator: creator(record),
               updated:
-                (updated not in [created, "—"] && gettext("Updated %{date}", date: updated)) ||
+                (updated not in [created, "—"] && gettext("Updated {$date}", date: updated)) ||
                   nil
             }
 
@@ -958,7 +958,7 @@ defmodule MishkaDocument.SectionDraft do
             description fn ->
               dgettext(
                 "mishka_gervaz",
-                "A title replaces the page's title; meta and link tags each replace the default with the same name. A value may name a variable such as {{page.title}}."
+                "A title replaces the page's title; meta and link tags each replace the default with the same name. A value may name a variable such as \\{\\{page.title\\}\\}."
               )
             end
           end
