@@ -11,6 +11,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.Index do
   alias MishkaCmsCore.Accounts.Checks.AccessPermissions
   alias MishkaCmsCore.Accounts.Helper
   alias MishkaCmsCore.Accounts.User
+  alias MishkaCmsCore.Localized
   alias MishkaCmsCore.Runtime.{ExtensionProvision, Site}
   alias MishkaCmsCore.Runtime.States.SiteState
   alias MishkaCmsCoreWeb.Live.Admin.Components.ActivityFeed
@@ -569,9 +570,9 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.Index do
       Site
       |> Ash.Query.for_read(:read_any, %{}, authorize?: false)
       |> Ash.Query.filter(active == true)
-      |> Ash.Query.sort(name: :asc)
       |> Ash.Query.select([:id, :name])
       |> Ash.read!(authorize?: false)
+      |> Localized.sort_by(& &1.name)
       |> Enum.map(&{&1.name, &1.id})
 
     ids = Enum.map(sites, &elem(&1, 1))

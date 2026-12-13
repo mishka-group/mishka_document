@@ -54,6 +54,10 @@ config :ash, policies: [show_policy_breakdowns?: true], disable_async?: true
 # test sees a word go through `MishkaCmsCore.Gettext` in the reader's locale without a `.po` for it.
 config :mishka_cms_core, :gettext_marks_untranslated, true
 
+# MishkaGervaz's words go through `MishkaCmsCore.Gettext`, as on a site that names its catalog, so
+# core's templates read their MessageFormat 2 messages (`{$total}`) with gervaz's macros too.
+config :mishka_gervaz, :gettext_backend, MishkaCmsCore.Gettext
+
 # Jobs are asserted on, not run, so nothing drains a queue behind a test's back.
 config :mishka_document, Oban,
   repo: MishkaDocument.Repo,

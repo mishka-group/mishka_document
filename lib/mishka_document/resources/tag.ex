@@ -31,7 +31,6 @@ defmodule MishkaDocument.Tag do
   use MishkaGervaz.Messages, backend: MishkaCmsCore.Gettext
   import Phoenix.Component, only: [sigil_H: 2]
   import MishkaGervaz.UIAdapters.Tailwind, only: [cell_stacked: 1, cell_stats: 1]
-  alias Ecto.Adapters.SQL
   alias MishkaCmsCore.Localized
   alias MishkaCmsCore.Runtime.Helpers
   alias MishkaCmsCore.Runtime.Languages
@@ -289,15 +288,7 @@ defmodule MishkaDocument.Tag do
         end
 
         filter :language, :select do
-          options fn ->
-            case SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_document_tags WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaDocument.Resources.Helpers.Languages.options/1
 
           ui do
             prompt dgettext_noop("mishka_gervaz", "All Languages")
@@ -433,19 +424,11 @@ defmodule MishkaDocument.Tag do
         field :language, :combobox do
           required true
 
-          options fn ->
-            case SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_document_tags WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaDocument.Resources.Helpers.Languages.options/1
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Language") end
-            placeholder fn -> dgettext("mishka_gervaz", "en, fa, ar, ...") end
+            placeholder fn -> dgettext("mishka_gervaz", "en, de, es, ...") end
 
             description fn ->
               dgettext(
@@ -522,8 +505,7 @@ defmodule MishkaDocument.Tag do
     field :slug, :string,
       derives: "sanitize(trim) validate(string, not_empty, min_len=1, max_len=255)"
 
-    field :language, :string,
-      derives: "sanitize(trim, downcase) validate(string, not_empty, max_len=10, language_code)"
+    field :language, :string, derives: "sanitize(trim) validate(string, not_empty, max_len=10)"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end
@@ -544,6 +526,7 @@ defmodule MishkaDocument.Tag do
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantIsolation,
                 field: :language_group_id, resource: MishkaDocument.Tag}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change &Ash.Changeset.force_change_attribute(&1, :site_id, &2.tenant)
       change {Change, Languages.public_slug(language: :language)}
       change {MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId, before_action?: true}
@@ -564,6 +547,8 @@ defmodule MishkaDocument.Tag do
       validate present([:site_id])
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
@@ -600,6 +585,7 @@ defmodule MishkaDocument.Tag do
         message dgettext_noop("errors", "Cannot edit archived tag. Please unarchive it first.")
       end
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       # Add metadata for event tracking
@@ -626,6 +612,7 @@ defmodule MishkaDocument.Tag do
         message dgettext_noop("errors", "Cannot edit archived tag. Please unarchive it first.")
       end
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       change fn changeset, _context ->
@@ -991,7 +978,7 @@ defmodule MishkaDocument.Tag do
       public? true
       default "en"
       constraints trim?: true, max_length: 10
-      description "Primary language of the tag (ISO 639-1 code, e.g., en, fa, ar, ru)"
+      description "Primary language of the tag (a language tag, e.g., en, de, pt-BR)"
     end
 
     attribute :language_group_id, :uuid do

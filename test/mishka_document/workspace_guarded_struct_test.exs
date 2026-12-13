@@ -49,8 +49,9 @@ defmodule MishkaDocument.Test.WorkspaceGuardedStructTest do
                 ]} = Workspace.__guarded_change__(%{status: :bogus})
       end
 
-      test "language trim+downcase" do
-        assert {:ok, %{language: "fa"}} = Workspace.__guarded_change__(%{language: "  FA  "})
+      test "language trim, its case left to the action" do
+        assert {:ok, %{language: "pt-BR"}} =
+                 Workspace.__guarded_change__(%{language: "  pt-BR  "})
       end
 
       test "permissions: per-element clean + dedupe" do

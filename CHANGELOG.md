@@ -1,5 +1,11 @@
 # Changelog for MishkaDocument 0.0.5
 
+- The documentation's words are MessageFormat 2 messages on core's Localize layer (mishka_cms_core#186): a count is worded with each language's own plural forms (`.input`/`.match`), a value inside a sentence is wrapped in bidi isolates on the page, and a share card's version is plain text without them
+- The example preview reads in its page's language through `MishkaCmsCore.Runtime.Languages.speak/1`, for Localize and Gettext both
+- The admin's dates (a note draft's and a page draft's applied and created times, an issue's date and its comments' times) are written in the admin's language by `MishkaCmsCore.Localized` instead of an English `Calendar.strftime`
+- A workspace's, page's, page draft's and tag's language is stored as its canonical BCP 47 tag (`MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage`): "PT-br" is saved as "pt-BR" and "iw" as "he", and a value that is not a language, such as "xx", is refused with "is not a language"
+- The Language filter of the pages, page drafts and tags lists and the Language box of the workspace, page, page draft and tag forms offer the site's languages, in the site's order, from its settings (`MishkaDocument.Resources.Helpers.Languages`): a site admin and a master who picked a site no longer see the languages of other sites' rows, and a master on All sites sees every site's, or the one the form's Site names. Needs mishka_gervaz's table filter `options` as a function of the table state
+- The documentation's JSON:API answers its errors in plain text: the domain names core's `MishkaCmsCore.JsonApiErrors.plain/2` as its `error_handler`, so a refusal such as a workspace translation's ("Its Arabic translation is still live, …") reaches an API client or an agent without the bidi isolates the admin page puts round its values. Needs mishka_cms_core with `MishkaCmsCore.JsonApiErrors`
 - The documentation's link is declared once, as the `nav` of `MishkaDocument.Plugins.Installer` (`/docs` behind the page's language): the first install of the documentation on a site, from the installer, the dev seeds or the dashboard's Set up button, adds "Docs" to the site's header menu, once, and the dev sites' `Dev` dropdown lists it from there. The `samples` part no longer carries it. Needs mishka_cms_core 0.0.7
 - Every documentation admin page follows the site a master picked in the top bar (`MishkaCmsCore.Accounts.AdminSite`): with one site picked the workspaces, the figures and the setup and check window are that site's alone, so the window no longer starts on the request's site while the top bar names another; with All sites every site's workspaces are listed, each card naming its site. Needs mishka_cms_core 0.0.7
 - The documentation offers its pages and sample docs as parts of core's `installer:seed`, and declares its dev and stress seed on core's `dev:seed`
@@ -24,7 +30,7 @@
 
 # Changelog for MishkaDocument 0.0.2
 
-- Public slugs of workspaces, sections, section drafts and tags come from `mishka_slug` instead of `ash_slug`: a title keeps the script of the site languages (Persian stays Persian on a site that publishes `fa`), Latin accents become ASCII, `_` stays and `.`, `!`, `?` are dropped. A title in a script the site does not publish is a form error
+- Public slugs of workspaces, sections, section drafts and tags come from `mishka_slug` instead of `ash_slug`: a title keeps the script of the site languages (Arabic stays Arabic on a site that publishes `ar`), Latin accents become ASCII, `_` stays and `.`, `!`, `?` are dropped. A title in a script the site does not publish is a form error
 - The visual editor now comes from the `mishka_cms_builder` package instead of `mishka_cms_core`. The extension runs on `mishka_cms_core` 0.0.4, `mishka_gervaz` 0.0.3 and `mishka_installer` 0.1.15 from Hex
 - A `doc-notice` dropped on a page from the palette says "Nothing here yet." instead of drawing an empty box
 - A `doc-section` placed on a page whose address names no document draws nothing for a reader. The line that tells the author what the block needs shows only in the editor and the preview

@@ -56,14 +56,7 @@ defmodule MishkaDocumentWeb.Api.Json.TagTest do
 
       # Create admin permission
       permission =
-        Ash.create!(
-          MishkaCmsCore.Accounts.Permission,
-          %{
-            name: "admin:api:*",
-            description: "Full API access"
-          },
-          authorize?: false
-        )
+        named_permission!("admin:api:*")
 
       # Create master user with admin permissions (no site_id)
       master_user =

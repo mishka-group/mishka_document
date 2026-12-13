@@ -26,6 +26,17 @@ defmodule MishkaDocument.Plugins.AgentOperations do
   | `document:section:*`, `document:note:*` | `create`, `update`, `restore_version`: the title (and slug) the action returned; `destroy`: archived; `unarchive`: not archived; `permanent_destroy`: gone | broadcast, sitemap job for pages |
   | `document:workspace:*` | `create`, `update`: the name, slug and status the action returned; `destroy`, `unarchive`, `permanent_destroy` as above | broadcast, sitemap job |
 
+  ## Reading documents, pages, notes and tags
+
+  `document:workspace:read` (documents, in the documents area) and `document:section:read`,
+  `document:note:read` and `document:tag:read` (in the pages area) are each `:read`, and
+  `:master_read` for a master, so a tool caller, such as an agent on the hub or a Mishka Automation
+  workflow, may read a site's rows as the person it acts as: the rows' own policies decide what they
+  see. A read keeps no receipt (`MishkaCmsCore.Agent.Receipts.run/3` takes a changeset); its one
+  stage says only that the read answered. A document, a page and a tag are translated, so their
+  descriptions say the read takes the language as an optional `language` filter; a note takes its
+  language from its page, so its description does not.
+
   ## A draft's approval
 
   Approving a draft (both reviews `approved`) writes its page or note in the same action
@@ -47,6 +58,7 @@ defmodule MishkaDocument.Plugins.AgentOperations do
     NoteDraft,
     Section,
     SectionDraft,
+    Tag,
     Workspace,
     WorkspaceVersion
   }
@@ -154,8 +166,35 @@ defmodule MishkaDocument.Plugins.AgentOperations do
                     })
                 )
 
+  # A read keeps no receipt: `MishkaCmsCore.Agent.Receipts.run/3` takes a changeset, so its one
+  # stage says only that the read answered. The area is the one the rows' own policy asks for.
+  @reads for {resource, segment, area, what, translated?} <- [
+               {Workspace, "workspace", @workspace_area, "documents", true},
+               {Section, "section", @section_area, "pages", true},
+               {Note, "note", @section_area, "notes", false},
+               {Tag, "tag", @section_area, "tags", true}
+             ],
+             do:
+               Operation.new!(%{
+                 name: "document:#{segment}:read",
+                 resource: resource,
+                 action: :read,
+                 master_action: :master_read,
+                 visibility: area,
+                 stages: [:dispatched, :action_committed],
+                 required: [:action_committed],
+                 description:
+                   "Reads the #{what} of a site, as the person who asks may see them." <>
+                     if(translated?,
+                       do:
+                         " Takes the language as an optional `language` filter (for example " <>
+                           "\"en\"); left out, every language is read.",
+                       else: ""
+                     )
+               })
+
   @impl MishkaCmsCore.Agent.Operation
-  def operations, do: @operations
+  def operations, do: @operations ++ @reads
 
   @doc false
   # The page an approved page draft wrote, read back from the table.

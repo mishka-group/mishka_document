@@ -85,7 +85,7 @@ defmodule MishkaDocument.Provision do
   off it would name a language nobody asked for; and the address is the site's own to publish at.
 
   ONE ROW PER PAGE, not one per language. `:lang` is a capture, and `MishkaCmsCore.Runtime.Languages`
-  admits only the site's own languages in it — so `/fa/docs` answers on a site that publishes Persian
+  admits only the site's own languages in it — so `/ar/docs` answers on a site that publishes Arabic
   and falls through to the 404 on one that does not.
 
   ## One document, one URL
@@ -96,11 +96,11 @@ defmodule MishkaDocument.Provision do
   `MishkaCmsCore.Runtime.PageEditions.language/3` is what makes that one rule enough for a page this
   module has never seen: it is the `:lang` capture where the path has one and the page row's own
   language where it has none, so there is no page whose language a block has to guess at. A
-  workspace slug belongs to ONE edition, so `/fa/docs/<an-english-slug>` draws "That page is not
-  published." rather than the English document inside a Persian, right-to-left shell.
+  workspace slug belongs to ONE edition, so `/ar/docs/<an-english-slug>` draws "That page is not
+  published." rather than the English document inside an Arabic, right-to-left shell.
 
   Handing `@query_params` through whole would work today — `MishkaCmsWeb.RuntimeLive` merges the
-  captured `lang` over the query string precisely so `/fa/docs?lang=xyz` cannot undo the check that
+  captured `lang` over the query string precisely so `/ar/docs?lang=xyz` cannot undo the check that
   let the page answer — but it would work by that precedence rather than by anything these pages
   say, and a block would then be taking its language from a key a visitor also writes. `lang_param`
   is left at its default, because on a base that names the language as a segment it decides nothing:
@@ -111,7 +111,7 @@ defmodule MishkaDocument.Provision do
   ROW it is linking to, which is the language the reader will be reading in when they arrive, and
   builds the address the site's URL mode gives it (`site_path/2`,
   `MishkaCmsCore.Runtime.LiveViewHelpers`): `/docs/<slug>` in a first language the site leaves
-  unprefixed, `/fa/docs/<slug>` in Persian. A base with the page's own language baked in would offer
+  unprefixed, `/ar/docs/<slug>` in Arabic. A base with the page's own language baked in would offer
   every translation under the language the reader is leaving.
 
   `base`, which only the index's pager has, stays a real URL: nothing appends a slug to it, and its
@@ -129,8 +129,8 @@ defmodule MishkaDocument.Provision do
   The documentation has no switcher of its own. The header lists the languages a page is in
   (`@page_languages`), and on the library, `/:lang/docs`, that is this same page's URL with the
   `lang` capture swapped, which is exactly right. On the two document paths it is not: the
-  `:workspace` and `:section` captures are slugs of one edition, and the Persian edition of a
-  document has Persian slugs, so the core's default would offer `/fa/docs/<english-slug>`, a URL
+  `:workspace` and `:section` captures are slugs of one edition, and the Arabic edition of a
+  document has Arabic slugs, so the core's default would offer `/ar/docs/<english-slug>`, a URL
   its own page answers as not published. `MishkaDocument.Plugins.PageFrame` answers for them on
   `runtime:page:frame`: the languages the document or the page really exists in, each at its own
   address, and the bar under the header — Docs, the document and the page as a trail, and the
@@ -630,8 +630,8 @@ defmodule MishkaDocument.Provision do
   # `@page.language` is the `:lang` capture where the author's page has one and the page row's own
   # language where it has none — see `MishkaCmsCore.Runtime.PageEditions.language/3` — so there is
   # no page this block can land on whose language it has to guess at. A `?lang=` left to decide
-  # instead would list English documents on a Persian page, whose shell is drawn
-  # `<html lang="fa" dir="rtl">` from that same row. `doc_base` carries the capture, so every card
+  # instead would list English documents on an Arabic page, whose shell is drawn
+  # `<html lang="ar" dir="rtl">` from that same row. `doc_base` carries the capture, so every card
   # still links under its own document's language.
   defp latest_documents(site) do
     """

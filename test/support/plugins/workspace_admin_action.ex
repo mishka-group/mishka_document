@@ -30,7 +30,7 @@ defmodule MishkaDocument.Test.Plugins.WorkspaceAdminAction do
       %{probe | id: "Not An Id"},
       %{probe | id: "no-component", component: String},
       %{probe | id: "no-label", label: ""},
-      %{probe | id: "bad-icon", icon: "fa-bolt"},
+      %{probe | id: "bad-icon", icon: "lucide-bolt"},
       %{probe | id: "bad-assigns", assigns: [greeting: "hello"]},
       %{probe | label: "The same id again"},
       :not_an_action

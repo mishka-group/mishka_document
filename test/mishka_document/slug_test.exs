@@ -30,17 +30,17 @@ defmodule MishkaDocument.Test.SlugTest do
   end
 
   describe "tag slug" do
-    test "a Persian title keeps Persian on a fa and en site" do
-      site = site_with(["fa", "en"])
+    test "an Arabic title keeps Arabic on an ar and en site" do
+      site = site_with(["ar", "en"])
 
-      assert {:ok, %{slug: "راهنمای-شروع"}} = create_tag(site, "راهنمای شروع", "fa")
+      assert {:ok, %{slug: "دليل-البدء"}} = create_tag(site, "دليل البدء", "ar")
     end
 
-    test "a Persian title is an error on an en-only site" do
+    test "an Arabic title is an error on an en-only site" do
       site = site_with(["en"])
 
       assert {:error, %Ash.Error.Invalid{errors: [%{field: :slug}]}} =
-               create_tag(site, "راهنمای شروع", "fa")
+               create_tag(site, "دليل البدء", "ar")
     end
 
     test "English accents become ASCII" do
@@ -58,8 +58,8 @@ defmodule MishkaDocument.Test.SlugTest do
 
   describe "section and section draft slug" do
     test "the draft makes the same slug as the published section" do
-      site = site_with(["fa", "en"])
-      title = "راهنمای شروع Café"
+      site = site_with(["ar", "en"])
+      title = "دليل البدء Café"
 
       section = create_section!(site_id: site.id, slug: title)
       draft = create_section_draft!(site_id: site.id, slug: title)

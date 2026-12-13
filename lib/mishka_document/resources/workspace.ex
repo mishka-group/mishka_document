@@ -39,7 +39,6 @@ defmodule MishkaDocument.Workspace do
   use MishkaGervaz.Messages, backend: MishkaCmsCore.Gettext
   import Phoenix.Component, only: [sigil_H: 2]
   import MishkaGervaz.UIAdapters.Tailwind, only: [cell_stacked: 1, cell_stats: 1]
-  alias Ecto.Adapters.SQL
   alias MishkaCmsCore.Runtime.Helpers
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaDocument.Resources.Helpers.Labels
@@ -816,19 +815,11 @@ defmodule MishkaDocument.Workspace do
         field :language, :combobox do
           required true
 
-          options fn ->
-            case SQL.query(
-                   @repo,
-                   "SELECT DISTINCT language FROM mishka_document_workspaces WHERE language IS NOT NULL ORDER BY language"
-                 ) do
-              {:ok, %{rows: rows}} -> Enum.map(rows, fn [lang] -> {String.upcase(lang), lang} end)
-              _ -> []
-            end
-          end
+          options &MishkaDocument.Resources.Helpers.Languages.options/1
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Language") end
-            placeholder fn -> dgettext("mishka_gervaz", "en, fa, ar, ...") end
+            placeholder fn -> dgettext("mishka_gervaz", "en, de, es, ...") end
 
             description fn ->
               dgettext(
@@ -903,7 +894,7 @@ defmodule MishkaDocument.Workspace do
             description fn ->
               dgettext(
                 "mishka_gervaz",
-                "A title replaces the page's title; meta and link tags each replace the default with the same name. A value may name a variable such as {{page.title}}."
+                "A title replaces the page's title; meta and link tags each replace the default with the same name. A value may name a variable such as \\{\\{page.title\\}\\}."
               )
             end
           end
@@ -920,7 +911,7 @@ defmodule MishkaDocument.Workspace do
           nested_field :attrs, :json do
             ui do
               label fn -> dgettext("mishka_gervaz", "Attributes") end
-              placeholder ~s({"name": "description", "property": "og:title"})
+              placeholder ~S(\{"name": "description", "property": "og:title"\})
             end
           end
 
@@ -936,7 +927,7 @@ defmodule MishkaDocument.Workspace do
         field :schema do
           ui do
             label fn -> dgettext("mishka_gervaz", "Schema (JSON)") end
-            placeholder ~s([{"@type": "CollectionPage", "name": "My Workspace"}])
+            placeholder ~S([\{"@type": "CollectionPage", "name": "My Workspace"\}])
           end
         end
 
@@ -1046,8 +1037,7 @@ defmodule MishkaDocument.Workspace do
     field :featured, :boolean, derives: "validate(boolean)"
     field :display_order, :integer, derives: "validate(optional=[integer, min_len=0])"
 
-    field :language, :string,
-      derives: "sanitize(trim, downcase) validate(optional=[string, max_len=20, language_code])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end
@@ -1100,6 +1090,7 @@ defmodule MishkaDocument.Workspace do
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantIsolation,
                 field: :language_group_id, resource: MishkaDocument.Workspace}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change &Ash.Changeset.force_change_attribute(&1, :site_id, &2.tenant)
       change {MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId, before_action?: true}
       change {Change, Languages.public_slug(language: :language)}
@@ -1123,6 +1114,8 @@ defmodule MishkaDocument.Workspace do
       validate present(:site_id)
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
@@ -1162,6 +1155,7 @@ defmodule MishkaDocument.Workspace do
                 )
       end
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       # Add metadata for event tracking
@@ -1191,6 +1185,7 @@ defmodule MishkaDocument.Workspace do
                 )
       end
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       # Add metadata for event tracking
@@ -1660,7 +1655,7 @@ defmodule MishkaDocument.Workspace do
       public? true
       default "en"
       constraints trim?: true, max_length: 10
-      description "Primary language of the workspace (ISO 639-1 code, e.g., en, fa, ar, ru)"
+      description "Primary language of the workspace (a language tag, e.g., en, de, pt-BR)"
     end
 
     attribute :language_group_id, :uuid do

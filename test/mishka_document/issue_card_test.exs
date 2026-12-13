@@ -21,6 +21,8 @@ defmodule MishkaDocumentWeb.Templates.IssueCardTest do
   """
   use ExUnit.Case, async: true
 
+  import MishkaCmsCore.Test.Text, only: [unmarked: 1]
+
   alias MishkaCmsCoreWeb.Templates.CardChrome, as: Shared
   alias MishkaDocumentWeb.Templates.IssueCard
 
@@ -29,7 +31,7 @@ defmodule MishkaDocumentWeb.Templates.IssueCardTest do
 
   defp events(status), do: IssueCard.transitions(%{status: status}) |> Enum.map(&elem(&1, 0))
 
-  defp range(state), do: Shared.range_label(state, 20, "0 issues")
+  defp range(state), do: state |> Shared.range_label(20, "0 issues") |> unmarked()
 
   describe "transitions/1" do
     test "an open issue can be started, resolved or closed" do

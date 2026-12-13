@@ -62,7 +62,8 @@ defmodule MishkaDocument.Test.SectionFrontPageTest do
     |> Ash.update()
   end
 
-  defp messages(%{errors: errors}), do: Enum.map(errors, &Exception.message/1)
+  defp messages(%{errors: errors}),
+    do: Enum.map(errors, &(&1 |> Exception.message() |> unmarked()))
 
   test "a page is not a front page unless it is marked as one", ctx do
     assert {:ok, %{front_page: false}} = create(ctx, %{})

@@ -21,7 +21,7 @@ defmodule MishkaDocument.Test.TagGuardedStructTest do
     end
 
     describe "direct __guarded_change__/1" do
-      test "name + slug trim; language trim+downcase" do
+      test "name + slug trim; language trim" do
         assert {:ok,
                 %{
                   name: "Tutorial",
@@ -31,7 +31,7 @@ defmodule MishkaDocument.Test.TagGuardedStructTest do
                  Tag.__guarded_change__(%{
                    name: "  Tutorial  ",
                    slug: "  tutorial  ",
-                   language: "  EN  "
+                   language: "  en  "
                  })
       end
 

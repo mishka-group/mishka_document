@@ -30,14 +30,14 @@ defmodule MishkaDocument.WorkspaceAccent do
   ## The badges still say which language — `of/1`
 
   The language badge and the edition chips keep their language colour, because that is the one place
-  the colour still carries information: `EN · Primary` beside `FA · 100%` is only legible if the two
-  differ. The design names five — EN indigo, FA green, RU amber, FR pink, DE blue — but `language` is
+  the colour still carries information: `EN · Primary` beside `AR · 100%` is only legible if the two
+  differ. The design names five — EN indigo, AR green, RU amber, FR pink, DE blue — but `language` is
   a free ISO-639-1 string, so an unnamed one (`ar`, `zh`, `pt`) is *hashed* into the same five rather
   than all falling back to one. `:erlang.phash2/2` is stable, so a language keeps its colour for good
   (the same trick `MishkaCmsCore.Activity.Helpers.avatar_tone/1` uses for actor avatars).
 
   An archived workspace ignores both and goes grey — archived reads as inactive before it reads as
-  Farsi or as 80% done.
+  Arabic or as 80% done.
 
   Every value is a Tailwind class, not a hex string: the runtime CSS compiler only emits a class it
   can see written out, so the palette has to be literal (see `MishkaCmsCoreWeb.Templates.…` ports).

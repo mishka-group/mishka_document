@@ -639,7 +639,7 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
       |> form("##{form}-form", form: %{title: "Stray", slug: "stray", language: "en"})
       |> render_submit()
 
-      assert has_element?(
+      assert has_text?(
                view,
                "##{form}-form",
                "That section belongs to another workspace version."
@@ -886,7 +886,7 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
 
   describe "who may open a document or a page of it" do
     test "is picked by name on a workspace's and a section's form, beside the SEO tags", ctx do
-      permission = create_permission!(name: "docs:members")
+      permission = named_permission!("docs:members")
 
       for {resource, path, record, changes} <- [
             {Workspace, @dashboard, ctx.workspace, %{name: "Members"}},
@@ -911,6 +911,15 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
         assert holding.(~s(id="multi-select-#{form}-permissions")) == holding.("SEO Tags")
 
         view |> element(picker) |> render_hook("relation_focus", %{"filter" => "permissions"})
+        render_async(view, @await)
+
+        view
+        |> element("##{form}-form")
+        |> render_change(%{
+          "_search_permissions" => permission.name,
+          "_target" => ["_search_permissions"]
+        })
+
         render_async(view, @await)
         view |> element("#{picker} [phx-value-id='#{permission.name}']") |> render_click()
 
@@ -1019,17 +1028,17 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
       end
     end
 
-    test "a Persian title is saved with the slug the form showed", ctx do
+    test "an Arabic title is saved with the slug the form showed", ctx do
       {:ok, _setting} =
-        MishkaCmsCore.Settings.put("site.languages", ["fa", "en"], site_id: ctx.site.id)
+        MishkaCmsCore.Settings.put("site.languages", ["ar", "en"], site_id: ctx.site.id)
 
       form = FormInfo.component_id(Section)
       view = open(ctx.site_admin_conn, "#{@dashboard}/sections/#{ctx.version.id}")
 
-      type(view, form, :title, "راهنمای شروع")
+      type(view, form, :title, "دليل البدء")
       slug = shown(view, form, :slug)
 
-      assert slug == "راهنمای-شروع"
+      assert slug == "دليل-البدء"
 
       view
       |> form("##{form}-form", form: %{language: "en"})
@@ -1037,7 +1046,7 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
 
       assert [%{slug: ^slug}] =
                Section
-               |> Ash.Query.filter(title == "راهنمای شروع")
+               |> Ash.Query.filter(title == "دليل البدء")
                |> Ash.read!(tenant: ctx.site.id, actor: ctx.site_admin)
     end
 

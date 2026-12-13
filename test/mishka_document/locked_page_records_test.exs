@@ -161,13 +161,13 @@ defmodule MishkaDocument.LockedPageRecordsTest do
 
   describe "a document with no address" do
     test "stays listed while one of the pages with no address is open", ctx do
-      register!(ctx.site, [@bare_front], [{"/fa/docs/:workspace", "docs:document", []}])
+      register!(ctx.site, [@bare_front], [{"/ar/docs/:workspace", "docs:document", []}])
 
       assert listed(ctx, nil) == expected(ctx, [])
     end
 
     test "is left out once every one of them is locked", ctx do
-      register!(ctx.site, [@bare_front], [{"/fa/docs/:workspace", "docs:document", @lock}])
+      register!(ctx.site, [@bare_front], [{"/ar/docs/:workspace", "docs:document", @lock}])
 
       assert listed(ctx, nil) == expected(ctx, [:bare, bare: :front])
     end
@@ -243,7 +243,7 @@ defmodule MishkaDocument.LockedPageRecordsTest do
         SettingsState.delete(site.id, "site.language_urls")
       end)
 
-      {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
       {:ok, _} = Settings.put("site.language_urls", "prefix_others", site_id: site.id)
       MishkaDocument.Provision.ensure!(site)
       :ok

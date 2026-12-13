@@ -26,7 +26,6 @@ defmodule MishkaDocument.Test.WorkspaceAccentTest do
   describe "the languages the design names" do
     test "each wears exactly the colour the design gives it" do
       assert stroke("en") == "#5b57d6"
-      assert stroke("fa") == "#1f9d6b"
       assert stroke("ru") == "#c17d1a"
       assert stroke("fr") == "#c94f86"
       assert stroke("de") == "#2f86c4"
@@ -35,7 +34,7 @@ defmodule MishkaDocument.Test.WorkspaceAccentTest do
 
   describe "a language the design never named" do
     test "still gets a colour, and always the same one" do
-      for language <- ~w(ar zh pt es tr ja ko hi sw nl eu) do
+      for language <- ~w(ar he zh pt es tr ja ko hi sw nl eu) do
         colour = stroke(language)
 
         assert colour in ["#5b57d6", "#1f9d6b", "#c17d1a", "#c94f86", "#2f86c4"],
@@ -55,13 +54,13 @@ defmodule MishkaDocument.Test.WorkspaceAccentTest do
 
     test "never steals a named language's slot by accident of casing" do
       assert stroke("EN") == stroke("en")
-      assert stroke(" FA ") == stroke("fa")
+      assert stroke(" HE ") == stroke("he")
     end
   end
 
   describe "archived" do
     test "goes grey whatever the language says" do
-      for language <- ~w(en fa ru fr de ar) do
+      for language <- ~w(en he ru fr de ar) do
         assert stroke(language, :archived) == "#9a978f"
       end
     end
@@ -69,7 +68,7 @@ defmodule MishkaDocument.Test.WorkspaceAccentTest do
     test "reads archived from archived_at too, not only status" do
       accent =
         WorkspaceAccent.of(%{
-          language: "fa",
+          language: "he",
           status: :active,
           archived_at: ~U[2026-07-16 00:00:00Z]
         })
@@ -130,9 +129,9 @@ defmodule MishkaDocument.Test.WorkspaceAccentTest do
 
     test "the chrome ignores language entirely" do
       en = %{language: "en", health_metrics: %{completion: 90}}
-      fa = %{language: "fa", health_metrics: %{completion: 90}}
+      he = %{language: "he", health_metrics: %{completion: 90}}
 
-      assert WorkspaceAccent.for_progress(en) == WorkspaceAccent.for_progress(fa),
+      assert WorkspaceAccent.for_progress(en) == WorkspaceAccent.for_progress(he),
              "two workspaces equally done must look equally done"
     end
 
@@ -148,14 +147,14 @@ defmodule MishkaDocument.Test.WorkspaceAccentTest do
   end
 
   test "the language accent still keeps its own colours, for the badges" do
-    assert stroke("en") != stroke("fa"),
+    assert stroke("en") != stroke("ar"),
            "the badge is the one place language colour still tells editions apart"
   end
 
   test "every accent carries the full slot set the card paints with" do
     slots = [:bar, :solid, :tile, :chip, :track, :fill, :stroke]
 
-    for language <- ~w(en fa ru fr de ar), status <- [:active, :archived] do
+    for language <- ~w(en he ru fr de ar), status <- [:active, :archived] do
       accent = WorkspaceAccent.of(%{language: language, status: status})
 
       for slot <- slots do

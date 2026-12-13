@@ -151,19 +151,19 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
     view
   end
 
-  @refused "This is the original English version. Its Persian translation is still live, so it " <>
+  @refused "This is the original English version. Its Hebrew translation is still live, so it " <>
              "can't be deleted yet. Archive or delete that translation first, then this one."
-  @refused_archive ~r/This is the original English version\. Its Persian translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\./
-  @restore_refused "This is the Persian translation. Its original English version is archived, so " <>
+  @refused_archive ~r/This is the original English version\. Its Hebrew translation is still live, so it can't be (archived|deleted) yet\. Archive or delete that translation first, then this one\./
+  @restore_refused "This is the Hebrew translation. Its original English version is archived, so " <>
                      "it can't be restored yet. Restore the original first, then this one."
 
   test "a translation added joins its master's card", %{conn: conn, site: site, master: master} do
     view = open_workspaces(conn)
-    fa = translate!(site, master, "fa")
+    he = translate!(site, master, "he")
     settle(view)
 
-    refute has_element?(view, card(fa)), "the new translation took a card of its own"
-    assert has_element?(view, chip(master, fa)), "the master kept the chips it was drawn with"
+    refute has_element?(view, card(he)), "the new translation took a card of its own"
+    assert has_element?(view, chip(master, he)), "the master kept the chips it was drawn with"
   end
 
   test "a translation archived leaves its master's chips", %{
@@ -171,15 +171,15 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
     site: site,
     master: master
   } do
-    fa = translate!(site, master, "fa")
+    he = translate!(site, master, "he")
     view = open_workspaces(conn)
-    assert has_element?(view, chip(master, fa))
+    assert has_element?(view, chip(master, he))
 
-    archive!(fa, site)
+    archive!(he, site)
     settle(view)
 
-    refute has_element?(view, chip(master, fa))
-    refute has_element?(view, card(fa))
+    refute has_element?(view, chip(master, he))
+    refute has_element?(view, card(he))
   end
 
   test "the archive lists an archived translation on a card of its own", %{
@@ -187,8 +187,8 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
     site: site,
     master: master
   } do
-    fa = translate!(site, master, "fa")
-    archive!(fa, site)
+    he = translate!(site, master, "he")
+    archive!(he, site)
     view = open_workspaces(conn)
 
     view
@@ -197,7 +197,7 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
 
     render_async(view, @await)
 
-    assert has_element?(view, card(fa))
+    assert has_element?(view, card(he))
   end
 
   # THE TABLE DESTROYS WITH THE RECORD AND NO `authorize?`, which an archive hands its validations as
@@ -207,36 +207,34 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
   describe "deleting a master that has translations" do
     test "Archive keeps it while a translation is live, says why, and archives the translation at once",
          %{conn: conn, site: site, master: master} do
-      fa = translate!(site, master, "fa")
+      he = translate!(site, master, "he")
       view = open_workspaces(conn)
 
       view |> element(~s(#{card(master)} button[phx-click="delete"])) |> render_click()
       refused(view)
 
       assert live?(master), "the master was archived under its live translation"
-      assert live?(fa)
-      assert has_element?(view, @alert, @refused_archive)
+      assert live?(he)
+      assert has_text?(view, @alert, @refused_archive)
 
       refute has_element?(view, "#flash-error"),
              "the alert's reason was repeated as an error flash"
 
-      assert has_element?(view, @act, "Archive the translations")
+      assert has_text?(view, @act, "Archive the translations")
 
-      assert has_element?(
-               view,
-               ~s(#{@act}[data-confirm="Archive the Persian translation of “#{master.name}”? You can restore it later."])
-             )
+      assert attribute_text(view, @act, "data-confirm") ==
+               "Archive the Hebrew translation of “#{master.name}”? You can restore it later."
 
       act(view)
 
-      refute live?(fa), "the quick action left the translation live"
+      refute live?(he), "the quick action left the translation live"
 
-      assert stored?(fa),
+      assert stored?(he),
              "the quick action deleted the translation for good instead of archiving it"
 
       assert live?(master), "the quick action archived the original too"
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#translations-refusal-done",
                "You can delete “#{master.name}” now."
@@ -253,23 +251,21 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
       site: site,
       master: master
     } do
-      fa = translate!(site, master, "fa")
+      he = translate!(site, master, "he")
       ar = translate!(site, master, "ar")
 
       view = conn |> open_workspaces() |> select(master) |> bulk("archive")
       refused(view)
 
       assert live?(master)
-      assert has_element?(view, @alert, "Its translations in Arabic and Persian are still live")
+      assert has_text?(view, @alert, "Its translations in Arabic and Hebrew are still live")
 
-      assert has_element?(
-               view,
-               ~s(#{@act}[data-confirm="Archive the Arabic and Persian translations of “#{master.name}”? You can restore them later."])
-             )
+      assert attribute_text(view, @act, "data-confirm") ==
+               "Archive the Arabic and Hebrew translations of “#{master.name}”? You can restore them later."
 
       act(view)
 
-      refute live?(fa)
+      refute live?(he)
       refute live?(ar)
       assert live?(master)
 
@@ -284,12 +280,12 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
       master: master,
       admin: admin
     } do
-      fa = translate!(site, master, "fa")
+      he = translate!(site, master, "he")
 
       # The translation as a master loads it: the one the factory returns keeps the site it was made
       # under (Ash 3.37), and a master action is refused a changeset that has a tenant.
-      fa = Ash.get!(@resource, fa.id, action: :master_get, authorize?: false)
-      :ok = Ash.destroy(fa, action: :master_destroy, actor: admin)
+      he = Ash.get!(@resource, he.id, action: :master_get, authorize?: false)
+      :ok = Ash.destroy(he, action: :master_destroy, actor: admin)
       view = open_workspaces(conn)
 
       view |> element(~s(#{card(master)} button[phx-click="delete"])) |> render_click()
@@ -302,7 +298,7 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
 
     test "Delete keeps an archived one while its translation is live, and deletes the translation for good at once",
          %{conn: conn, site: site, master: master} do
-      fa = translate!(site, master, "fa")
+      he = translate!(site, master, "he")
       shelve_under_translation!(master)
       view = open_archive(conn)
 
@@ -313,17 +309,15 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
       refused(view)
 
       assert stored?(master), "the master was deleted for good under its live translation"
-      assert has_element?(view, @alert, @refused)
-      assert has_element?(view, @act, "Delete the translations for good")
+      assert has_text?(view, @alert, @refused)
+      assert has_text?(view, @act, "Delete the translations for good")
 
-      assert has_element?(
-               view,
-               ~s(#{@act}[data-confirm="Delete the Persian translation of “#{master.name}” for good? This can't be undone."])
-             )
+      assert attribute_text(view, @act, "data-confirm") ==
+               "Delete the Hebrew translation of “#{master.name}” for good? This can't be undone."
 
       act(view)
 
-      refute stored?(fa)
+      refute stored?(he)
       assert stored?(master)
     end
 
@@ -332,15 +326,15 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
       site: site,
       master: master
     } do
-      translate!(site, master, "fa")
+      translate!(site, master, "he")
       shelve_under_translation!(master)
 
       view = conn |> open_archive() |> select(master) |> bulk("permanent_destroy")
       refused(view)
 
       assert stored?(master)
-      assert has_element?(view, @alert, @refused)
-      assert has_element?(view, @act, "Delete the translations for good")
+      assert has_text?(view, @alert, @refused)
+      assert has_text?(view, @act, "Delete the translations for good")
     end
 
     # AN ARCHIVED TRANSLATION IS IN NOBODY'S WAY — its Restore is what keeps it from outliving its
@@ -351,14 +345,14 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
       site: site,
       master: master
     } do
-      fa = translate!(site, master, "fa")
-      archive!(fa, site)
+      he = translate!(site, master, "he")
+      archive!(he, site)
       archive!(master, site)
 
-      view = conn |> open_archive() |> select(fa) |> select(master) |> bulk("permanent_destroy")
+      view = conn |> open_archive() |> select(he) |> select(master) |> bulk("permanent_destroy")
 
       refute stored?(master)
-      refute stored?(fa)
+      refute stored?(he)
       refute has_element?(view, "#flash-error")
     end
   end
@@ -373,30 +367,30 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
       site: site,
       master: master
     } do
-      fa = translate!(site, master, "fa")
-      archive!(fa, site)
+      he = translate!(site, master, "he")
+      archive!(he, site)
       archive!(master, site)
       view = open_archive(conn)
 
-      view |> element(~s(#{card(fa)} [phx-value-event="unarchive"])) |> render_click()
+      view |> element(~s(#{card(he)} [phx-value-event="unarchive"])) |> render_click()
 
-      refute live?(fa), "the translation came back under its archived master"
+      refute live?(he), "the translation came back under its archived master"
       refute live?(master)
-      assert has_element?(view, "#flash-error", @restore_refused)
+      assert has_text?(view, "#flash-error", @restore_refused)
     end
 
     test "it goes back once its master has", %{conn: conn, site: site, master: master} do
-      fa = translate!(site, master, "fa")
-      archive!(fa, site)
+      he = translate!(site, master, "he")
+      archive!(he, site)
       archive!(master, site)
       view = open_archive(conn)
 
       view |> element(~s(#{card(master)} [phx-value-event="unarchive"])) |> render_click()
       render_async(view, @await)
-      view |> element(~s(#{card(fa)} [phx-value-event="unarchive"])) |> render_click()
+      view |> element(~s(#{card(he)} [phx-value-event="unarchive"])) |> render_click()
 
       assert live?(master)
-      assert live?(fa)
+      assert live?(he)
       refute has_element?(view, "#flash-error")
     end
 
@@ -408,15 +402,15 @@ defmodule MishkaDocumentWeb.Test.WorkspaceTranslationsTest do
       site: site,
       master: master
     } do
-      fa = translate!(site, master, "fa")
+      he = translate!(site, master, "he")
       ar = translate!(site, master, "ar")
-      Enum.each([fa, ar, master], &archive!(&1, site))
+      Enum.each([he, ar, master], &archive!(&1, site))
 
       view =
-        conn |> open_archive() |> select(fa) |> select(ar) |> select(master) |> bulk("unarchive")
+        conn |> open_archive() |> select(he) |> select(ar) |> select(master) |> bulk("unarchive")
 
       assert live?(master)
-      assert live?(fa), "the group came back before its master did"
+      assert live?(he), "the group came back before its master did"
       assert live?(ar)
       refute has_element?(view, "#flash-error")
     end

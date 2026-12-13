@@ -9,7 +9,7 @@ defmodule MishkaDocument.Test.WorkspaceScopeTest do
 
   `searching?/1` is the whole of that decision: say yes when nothing was typed and a search finds
   nothing, because every match is hidden behind its English master; say no when something was typed
-  and the list shows "Mishka CMS" beside "میشکا سی ام اس" — the same document twice.
+  and the list shows "Mishka CMS" beside "ميشكا سي إم إس" — the same document twice.
   """
   use ExUnit.Case, async: true
 
@@ -21,7 +21,7 @@ defmodule MishkaDocument.Test.WorkspaceScopeTest do
 
   describe "a search is running" do
     test "when a text filter holds something" do
-      assert WorkspaceScope.searching?(state(%{search: "میشکا"}))
+      assert WorkspaceScope.searching?(state(%{search: "ميشكا"}))
       assert WorkspaceScope.searching?(state(%{search: "cms"}))
     end
 

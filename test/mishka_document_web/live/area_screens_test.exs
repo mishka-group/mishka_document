@@ -247,8 +247,8 @@ defmodule MishkaDocumentWeb.Test.AreaScreensTest do
       edition =
         create_workspace!(
           site_id: site.id,
-          name: "Area Handbook fa",
-          language: "fa",
+          name: "Area Handbook ar",
+          language: "ar",
           language_group_id: workspace.id,
           status: :active
         )
@@ -541,7 +541,7 @@ defmodule MishkaDocumentWeb.Test.AreaScreensTest do
       # pass, once the first has drawn the workspace.
       render_async(view, 5_000)
       render_async(view, 5_000)
-      assert has_element?(view, "span", "Updated Jul 3, 2025")
+      assert has_text?(view, "span", "Updated Jul 3, 2025")
       assert has_element?(view, "[data-role=seccard][id$='#{section.id}']", "Mar 9, 2024")
 
       assert has_element?(

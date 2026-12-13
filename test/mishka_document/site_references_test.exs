@@ -185,7 +185,7 @@ defmodule MishkaDocument.SiteReferencesTest do
     do: %{section_draft_id: draft.id, section_id: nil, change_version: draft.change_version}
 
   defp link(_kind, :language_group_id, target),
-    do: %{language_group_id: target.id, language: "fa"}
+    do: %{language_group_id: target.id, language: "ar"}
 
   defp link(_kind, field, target), do: %{field => target.id}
 

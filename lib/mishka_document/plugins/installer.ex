@@ -76,7 +76,7 @@ defmodule MishkaDocument.Plugins.Installer do
         names ->
           %{
             error:
-              gettext("Setting the documentation up needs these permissions: %{names}",
+              gettext("Setting the documentation up needs these permissions: {$names}",
                 names: Enum.join(names, ", ")
               )
           }

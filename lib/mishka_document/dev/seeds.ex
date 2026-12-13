@@ -10,9 +10,9 @@ defmodule MishkaDocument.Dev.Seeds do
   Mishka CMS, Mishka Gervaz, Mishka Installer, GuardedStruct and Mishka
   Chelekom. Each product has an English canonical workspace — the master —
   plus one translated workspace per entry in its `:translations` list,
-  linked to the master via `language_group_id`. Persian, French and Arabic
+  linked to the master via `language_group_id`. Portuguese, French and Arabic
   editions carry translated names, descriptions and section titles; note
-  bodies outside Persian reuse the English copy.
+  bodies outside Portuguese reuse the English copy.
 
   Every product aims at a different completion band, so the admin card grid
   renders each colour: Mishka CMS 100 (blue), Mishka Gervaz 90 (green),
@@ -89,10 +89,10 @@ defmodule MishkaDocument.Dev.Seeds do
       completion: 100,
       translations: [
         %{
-          language: "fa",
-          name: "میشکا سی ام اس",
+          language: "pt",
+          name: "Mishka CMS",
           desc:
-            "یک سیستم مدیریت محتوای ماژولار و توسعه‌پذیر که با Elixir، Phoenix و فریم‌ورک Ash ساخته شده است."
+            "Um sistema de gestão de conteúdo modular e extensível, construído com Elixir, Phoenix e o framework Ash."
         },
         %{
           language: "fr",
@@ -114,9 +114,10 @@ defmodule MishkaDocument.Dev.Seeds do
       completion: 90,
       translations: [
         %{
-          language: "fa",
-          name: "میشکا گرواز",
-          desc: "یک DSL اعلانی برای تولید فرم‌ها و جدول‌های مدیریتی بر پایه منابع Ash."
+          language: "pt",
+          name: "Mishka Gervaz",
+          desc:
+            "Uma DSL declarativa para gerar formulários e tabelas de administração sobre recursos Ash."
         }
       ]
     },
@@ -128,10 +129,10 @@ defmodule MishkaDocument.Dev.Seeds do
       completion: 65,
       translations: [
         %{
-          language: "fa",
-          name: "میشکا اینستالر",
+          language: "pt",
+          name: "Mishka Installer",
           desc:
-            "نصب‌کننده افزونه و اکستنشن در زمان اجرا برای برنامه‌های Elixir، با بارگذاری بدون توقف."
+            "Instalador de plugins e extensões em tempo de execução para aplicações Elixir, com recarregamento sem interrupção."
         },
         %{
           language: "fr",
@@ -149,10 +150,10 @@ defmodule MishkaDocument.Dev.Seeds do
       completion: 40,
       translations: [
         %{
-          language: "fa",
-          name: "گاردد استراکت",
+          language: "pt",
+          name: "GuardedStruct",
           desc:
-            "ماکروهایی برای تعریف ساختارهای اعتبارسنجی‌شده و ایمن از نوع با قوانین، پاک‌کننده‌ها و فیلدهای شرطی."
+            "Macros para declarar structs validadas e com tipagem segura, com regras de derivação, sanitizadores e campos condicionais."
         }
       ]
     },
@@ -164,10 +165,10 @@ defmodule MishkaDocument.Dev.Seeds do
       completion: 15,
       translations: [
         %{
-          language: "fa",
-          name: "میشکا چلکم",
+          language: "pt",
+          name: "Mishka Chelekom",
           desc:
-            "کتابخانه کامپوننت فینیکس با المان‌های رابط کاربری دسترس‌پذیر و پوسته‌پذیر که مستقیماً درون برنامه شما تولید می‌شوند."
+            "Uma biblioteca de componentes Phoenix com elementos de interface acessíveis e personalizáveis, gerados diretamente na sua aplicação."
         },
         %{
           language: "ar",
@@ -283,37 +284,37 @@ defmodule MishkaDocument.Dev.Seeds do
     {"changelog", "Changelog"}
   ]
 
-  @fa_section_titles %{
-    "introduction" => "معرفی",
-    "installation" => "نصب",
-    "getting-started" => "شروع سریع",
-    "configuration" => "پیکربندی",
-    "core-concepts" => "مفاهیم اصلی",
-    "cli-reference" => "مرجع CLI",
-    "plugins-extensions" => "افزونه‌ها و اکستنشن‌ها",
-    "authentication" => "احراز هویت",
-    "authorization" => "مجوزدهی",
-    "data-modeling" => "مدل‌سازی داده",
-    "queries-actions" => "کوئری‌ها و اکشن‌ها",
-    "validations" => "اعتبارسنجی‌ها",
-    "relationships" => "روابط",
-    "multi-tenancy" => "چندمستاجری",
-    "real-time" => "قابلیت‌های بی‌درنگ",
-    "file-uploads" => "بارگذاری فایل",
-    "internationalization" => "بین‌المللی‌سازی",
-    "caching" => "راهبردهای حافظه موقت",
-    "background-jobs" => "کارهای پس‌زمینه",
-    "event-sourcing" => "رویدادمحوری",
-    "testing" => "تست",
-    "debugging" => "اشکال‌زدایی",
-    "performance" => "بهینه‌سازی کارایی",
-    "deployment" => "استقرار",
-    "security" => "امنیت",
-    "migration-guide" => "راهنمای مهاجرت",
-    "troubleshooting" => "رفع مشکل",
-    "faq" => "سوالات متداول",
-    "contributing" => "مشارکت",
-    "changelog" => "تغییرات"
+  @pt_section_titles %{
+    "introduction" => "Introdução",
+    "installation" => "Instalação",
+    "getting-started" => "Primeiros passos",
+    "configuration" => "Configuração",
+    "core-concepts" => "Conceitos fundamentais",
+    "cli-reference" => "Referência da CLI",
+    "plugins-extensions" => "Plugins e extensões",
+    "authentication" => "Autenticação",
+    "authorization" => "Autorização",
+    "data-modeling" => "Modelagem de dados",
+    "queries-actions" => "Consultas e ações",
+    "validations" => "Validações",
+    "relationships" => "Relacionamentos",
+    "multi-tenancy" => "Multilocação",
+    "real-time" => "Recursos em tempo real",
+    "file-uploads" => "Envio de ficheiros",
+    "internationalization" => "Internacionalização",
+    "caching" => "Estratégias de cache",
+    "background-jobs" => "Tarefas em segundo plano",
+    "event-sourcing" => "Event sourcing",
+    "testing" => "Testes",
+    "debugging" => "Depuração",
+    "performance" => "Otimização de desempenho",
+    "deployment" => "Implantação",
+    "security" => "Segurança",
+    "migration-guide" => "Guia de migração",
+    "troubleshooting" => "Resolução de problemas",
+    "faq" => "Perguntas frequentes",
+    "contributing" => "Contribuir",
+    "changelog" => "Registo de alterações"
   }
 
   @fr_section_titles %{
@@ -410,19 +411,19 @@ defmodule MishkaDocument.Dev.Seeds do
     "workers"
   ]
 
-  @fa_tag_names %{
-    "api" => "رابط برنامه‌نویسی",
-    "auth" => "احراز هویت",
-    "caching" => "حافظه موقت",
-    "config" => "پیکربندی",
-    "deployment" => "استقرار",
-    "logging" => "ثبت رویداد",
-    "migrations" => "مهاجرت‌ها",
-    "performance" => "کارایی",
-    "security" => "امنیت",
-    "testing" => "تست",
-    "webhooks" => "وب‌هوک",
-    "workers" => "کارگرها"
+  @pt_tag_names %{
+    "api" => "API",
+    "auth" => "autenticação",
+    "caching" => "cache",
+    "config" => "configuração",
+    "deployment" => "implantação",
+    "logging" => "registos",
+    "migrations" => "migrações",
+    "performance" => "desempenho",
+    "security" => "segurança",
+    "testing" => "testes",
+    "webhooks" => "webhooks",
+    "workers" => "workers"
   }
 
   @issue_type_pool [
@@ -710,7 +711,7 @@ defmodule MishkaDocument.Dev.Seeds do
         |> Ash.Generator.generate()
       end)
 
-    tag_pool = %{en: tags, fa: tags}
+    tag_pool = %{en: tags, pt: tags}
 
     workspaces =
       Enum.map(1..workspace_count, fn i ->
@@ -858,7 +859,7 @@ defmodule MishkaDocument.Dev.Seeds do
   # ---------------------------------------------------------------------------
 
   defp seed_tags(site_id, authors) do
-    {en, fa} =
+    {en, pt} =
       @tag_names
       |> Enum.map(fn name ->
         author = pick_author(authors, {:tag, name})
@@ -877,12 +878,12 @@ defmodule MishkaDocument.Dev.Seeds do
           )
           |> Ash.Generator.generate()
 
-        fa_tag =
+        pt_tag =
           document_tag(
             [
-              name: Map.fetch!(@fa_tag_names, name),
-              slug: "#{name}-fa",
-              language: "fa",
+              name: Map.fetch!(@pt_tag_names, name),
+              slug: "#{name}-pt",
+              language: "pt",
               language_group_id: en_tag.id,
               site_id: site_id
             ],
@@ -891,11 +892,11 @@ defmodule MishkaDocument.Dev.Seeds do
           )
           |> Ash.Generator.generate()
 
-        {en_tag, fa_tag}
+        {en_tag, pt_tag}
       end)
       |> Enum.unzip()
 
-    %{en: en, fa: fa}
+    %{en: en, pt: pt}
   end
 
   defp attach_tags(section, tags, lang, count) do
@@ -908,7 +909,7 @@ defmodule MishkaDocument.Dev.Seeds do
     end)
   end
 
-  defp language_tags(%{fa: fa}, :fa), do: fa
+  defp language_tags(%{pt: pt}, :pt), do: pt
   defp language_tags(%{en: en}, _lang), do: en
 
   defp tag_count_for(idx) do
@@ -1193,7 +1194,7 @@ defmodule MishkaDocument.Dev.Seeds do
   defp disambiguate_topic(slug, title, cycle),
     do: {"#{slug}-#{cycle + 1}", "#{title} (Part #{cycle + 1})"}
 
-  defp section_title(:fa, slug, en_title), do: Map.get(@fa_section_titles, slug, en_title)
+  defp section_title(:pt, slug, en_title), do: Map.get(@pt_section_titles, slug, en_title)
   defp section_title(:fr, slug, en_title), do: Map.get(@fr_section_titles, slug, en_title)
   defp section_title(:ar, slug, en_title), do: Map.get(@ar_section_titles, slug, en_title)
   defp section_title(_lang, _slug, en_title), do: en_title
@@ -1210,9 +1211,9 @@ defmodule MishkaDocument.Dev.Seeds do
   defp review_pair(false, 8), do: {:pending, :approved}
   defp review_pair(false, _spread), do: {:pending, :pending}
 
-  defp section_content(title, %{number: ver}, :fa) do
-    "<h2>#{title}</h2>\n<p>این بخش جنبه‌های مختلف #{title} را در نسخه #{ver} پوشش می‌دهد. " <>
-      "شامل مثال‌های عملی، نکات پیکربندی و بهترین شیوه‌ها برای استقرار تولیدی است.</p>"
+  defp section_content(title, %{number: ver}, :pt) do
+    "<h2>#{title}</h2>\n<p>Esta secção cobre todos os aspetos de #{String.downcase(title)} na versão #{ver}. " <>
+      "Inclui exemplos práticos, dicas de configuração e recomendações testadas em produção.</p>"
   end
 
   defp section_content(title, %{number: ver}, :fr) do
@@ -1230,12 +1231,12 @@ defmodule MishkaDocument.Dev.Seeds do
       "It includes worked examples, configuration tips, and battle-tested guidance for production deployments.</p>"
   end
 
-  defp lang_string(:fa), do: "fa"
+  defp lang_string(:pt), do: "pt"
   defp lang_string(:fr), do: "fr"
   defp lang_string(:ar), do: "ar"
   defp lang_string(_lang), do: "en"
 
-  defp lang_atom("fa"), do: :fa
+  defp lang_atom("pt"), do: :pt
   defp lang_atom("fr"), do: :fr
   defp lang_atom("ar"), do: :ar
 
@@ -1278,24 +1279,24 @@ defmodule MishkaDocument.Dev.Seeds do
   defp note_count(hash) when hash < 95, do: 10
   defp note_count(_hash), do: 14
 
-  defp note_title(topic, idx, :fa), do: "#{translate_note_topic(topic)} ##{idx}"
+  defp note_title(topic, idx, :pt), do: "#{translate_note_topic(topic)} ##{idx}"
   defp note_title(topic, idx, _lang), do: "#{topic} ##{idx}"
 
-  defp translate_note_topic("Implementation Note"), do: "یادداشت پیاده‌سازی"
-  defp translate_note_topic("Performance Consideration"), do: "ملاحظه کارایی"
-  defp translate_note_topic("Security Warning"), do: "هشدار امنیتی"
-  defp translate_note_topic("Deprecation Notice"), do: "اعلام منسوخ‌شدن"
-  defp translate_note_topic("Known Limitation"), do: "محدودیت شناخته‌شده"
-  defp translate_note_topic("Design Decision"), do: "تصمیم طراحی"
-  defp translate_note_topic("Example"), do: "مثال"
-  defp translate_note_topic("Reference"), do: "مرجع"
-  defp translate_note_topic("Tip"), do: "نکته"
-  defp translate_note_topic("Caveat"), do: "هشدار"
+  defp translate_note_topic("Implementation Note"), do: "Nota de implementação"
+  defp translate_note_topic("Performance Consideration"), do: "Consideração de desempenho"
+  defp translate_note_topic("Security Warning"), do: "Aviso de segurança"
+  defp translate_note_topic("Deprecation Notice"), do: "Aviso de descontinuação"
+  defp translate_note_topic("Known Limitation"), do: "Limitação conhecida"
+  defp translate_note_topic("Design Decision"), do: "Decisão de design"
+  defp translate_note_topic("Example"), do: "Exemplo"
+  defp translate_note_topic("Reference"), do: "Referência"
+  defp translate_note_topic("Tip"), do: "Dica"
+  defp translate_note_topic("Caveat"), do: "Ressalva"
   defp translate_note_topic(other), do: other
 
-  defp note_content(topic, section_title, %{number: ver}, :fa) do
-    "**#{translate_note_topic(topic)}:** اطلاعات تکمیلی در مورد #{section_title} در نسخه #{ver}. " <>
-      "پیش از استفاده در محیط تولید، این نکته را به دقت بررسی کنید."
+  defp note_content(topic, section_title, %{number: ver}, :pt) do
+    "**#{translate_note_topic(topic)}:** informação adicional sobre #{section_title} na versão #{ver}. " <>
+      "Reveja esta nota com atenção antes de a usar em produção."
   end
 
   defp note_content(topic, section_title, %{number: ver}, _lang) do
@@ -1742,8 +1743,8 @@ defmodule MishkaDocument.Dev.Seeds do
   # Backdating
   # ---------------------------------------------------------------------------
 
-  defp backdate(site_id, %{en: en_tags, fa: fa_tags}, product_data, drafts, issues) do
-    Enum.each(en_tags ++ fa_tags, fn tag ->
+  defp backdate(site_id, %{en: en_tags, pt: pt_tags}, product_data, drafts, issues) do
+    Enum.each(en_tags ++ pt_tags, fn tag ->
       stamp(site_id, tag, spread(%{age_days: 500}, {:tag, tag.id}))
     end)
 
@@ -1889,9 +1890,9 @@ defmodule MishkaDocument.Dev.Seeds do
 
   defp archive_tag_group(_site_id, %{en: []}), do: 0
 
-  defp archive_tag_group(site_id, %{en: en_tags, fa: fa_tags}) do
+  defp archive_tag_group(site_id, %{en: en_tags, pt: pt_tags}) do
     master = pick_one(en_tags, {site_id, :archive_tag})
-    translation = Enum.find(fa_tags, &(&1.language_group_id == master.id))
+    translation = Enum.find(pt_tags, &(&1.language_group_id == master.id))
 
     archived = Enum.reject([translation, master], &is_nil/1)
     Enum.each(archived, &archive(&1, site_id))

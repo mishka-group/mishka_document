@@ -422,7 +422,7 @@ defmodule MishkaDocument.ProvisionTest do
     # THE LANGUAGE IS THE PAGE'S OWN, wherever the page came from, so every block is told it and no
     # block is left to find it in the query keys a visitor also writes. A block handed neither takes
     # the edition the slug names, whatever language the reader asked for — which is the English
-    # document inside a Persian shell. `MishkaCmsWeb.DocumentProvisionPagesTest` is where that is
+    # document inside an Arabic shell. `MishkaCmsWeb.DocumentProvisionPagesTest` is where that is
     # driven; this is what makes it true of all of them rather than of the one a case happens to
     # look at.
     #
@@ -540,7 +540,7 @@ defmodule MishkaDocument.ProvisionTest do
     # AN ATTRIBUTE A COMPONENT DOES NOT DECLARE IS AN ERROR NOWHERE. `ComponentCompiler` splits what
     # a page passes by the component's own declarations and sweeps everything else into its global
     # attr, which the template renders onto its root element — so `lang={@page.language}` handed to a
-    # component declaring no `lang` becomes `lang="fa"` in the public HTML, the helper reading it is
+    # component declaring no `lang` becomes `lang="he"` in the public HTML, the helper reading it is
     # given nil, and the page still draws. A rename in the bundle, or a typo here, is therefore
     # silent in every other test: a page renders, and does the older thing.
     #
@@ -742,7 +742,7 @@ defmodule MishkaDocument.ProvisionTest do
         MishkaCmsCore.Runtime.States.SettingsState.delete(site.id, "site.languages")
       end)
 
-      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+      {:ok, _} = MishkaCmsCore.Settings.put("site.languages", ["en", "he"], site_id: site.id)
       :ok
     end
 
@@ -765,33 +765,33 @@ defmodule MishkaDocument.ProvisionTest do
 
       Provision.ensure!(site)
 
-      assert registered(site, words) == [{"Docs", "en"}, {"Docs", "fa"}]
+      assert registered(site, words) == [{"Docs", "en"}, {"Docs", "he"}]
 
       {:ok, _} =
         Translation
         |> Ash.Query.for_read(:read_any, %{}, authorize?: false)
-        |> Ash.Query.filter(key == "Docs" and language == "fa" and site_id == ^site.id)
+        |> Ash.Query.filter(key == "Docs" and language == "he" and site_id == ^site.id)
         |> Ash.read_one!(authorize?: false)
-        |> Ash.Changeset.for_update(:update, %{value: "مستندات"}, authorize?: false)
+        |> Ash.Changeset.for_update(:update, %{value: "מסמכים"}, authorize?: false)
         |> Ash.update(authorize?: false)
 
       Provision.ensure!(site)
 
-      assert registered(site, words) == [{"Docs", "en"}, {"Docs", "fa"}]
+      assert registered(site, words) == [{"Docs", "en"}, {"Docs", "he"}]
 
       assert Ash.read_one!(
                Ash.Query.filter(
                  Translation,
-                 key == "Docs" and language == "fa" and site_id == ^site.id
+                 key == "Docs" and language == "he" and site_id == ^site.id
                ),
                authorize?: false
-             ).value == "مستندات"
+             ).value == "מסמכים"
     end
 
     test "are registered by a document's own address too", %{site: site} do
       Provision.ensure_address!(site, "/handbook/docs")
 
-      assert registered(site, PageFrame.words()) == [{"Docs", "en"}, {"Docs", "fa"}]
+      assert registered(site, PageFrame.words()) == [{"Docs", "en"}, {"Docs", "he"}]
     end
   end
 
@@ -815,7 +815,7 @@ defmodule MishkaDocument.ProvisionTest do
 
       assert [held] = report.skipped_pages
       assert held.path == taken
-      assert PageProvision.note(held) =~ ~s(its path "#{taken}" is taken)
+      assert unmarked(PageProvision.note(held)) =~ ~s(its path "#{taken}" is taken)
     end
 
     # AN ARCHIVED PAGE COUNTS AS HOLDING ITS PATH, which is stricter than the index: that one is
@@ -867,10 +867,10 @@ defmodule MishkaDocument.ProvisionTest do
 
       assert [renamed] = report.renamed_pages
 
-      assert PageProvision.note(renamed) =~ ~s(its name "documentation" is taken),
+      assert unmarked(PageProvision.note(renamed)) =~ ~s(its name "documentation" is taken),
              "the admin is not told why their page is called something else"
 
-      assert PageProvision.note(renamed) =~ ~s(so it was created as "documentation-2")
+      assert unmarked(PageProvision.note(renamed)) =~ ~s(so it was created as "documentation-2")
 
       assert page(site, "/handbook").id == mine.id
       assert page(site, "/handbook").template == ~S(<div>mine</div>)

@@ -1,7 +1,7 @@
 {
   "$schema": "mishka.ui_kit.bundle.v3",
   "name": "mishka_document",
-  "version": "2.36.0",
+  "version": "2.36.1",
   "components": [
     {
       "name": "doc-workspace-list",
@@ -28,7 +28,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "Which edition of each document to list. Left empty, one of each — the edition it was written in. A code such as fa or ar lists that language only. all lists every translation."
+            "doc": "Which edition of each document to list. Left empty, one of each — the edition it was written in. A code such as ar or he lists that language only. all lists every translation."
           }
         },
         {
@@ -415,7 +415,7 @@
         {
           "name": "doc_href",
           "args": "base, segments, language, lang_param, extra",
-          "code": "# THE ADDRESS OF AN EDITION, built by `site_path/2` for the site the page renders for — in the\n# template and in the task a block reads in alike, because `MishkaGervaz.Messages.start_async/4`\n# hands the task the page's site. Each segment is appended to the base, and a `:lang` in the base —\n# in any position, /:lang/docs or /docs/:lang — is filled with the language of the edition being\n# linked to, not the one the page is read in, which is the only way a link to an edition in ANOTHER\n# language can be built. The address is the one the site's URL mode gives that language:\n# /docs/<document> in a first language the site leaves unprefixed, /fa/docs/<document> in Persian. A\n# base without the segment carries the language as a query key instead, so nothing appends it twice.\n# An edition whose language this site does not publish, or cannot be read, gets no link rather than\n# a link to a 404.\nnumbered = Enum.with_index(segments)\npattern = Enum.reduce(numbered, to_string(base), fn {_segment, at}, acc -> acc <> \"/:segment#{at}\" end)\n\ncaptures =\n  numbered\n  |> Map.new(fn {segment, at} -> {\"segment#{at}\", to_string(segment)} end)\n  |> Map.put(\"lang\", trimmed(language))\n\ncase site_path(pattern, captures) do\n  nil ->\n    nil\n\n  path ->\n    in_path? = \":lang\" in String.split(to_string(base), \"/\")\n\n    query =\n      case {in_path?, trimmed(lang_param), trimmed(language)} do\n        {false, key, code} when key != \"\" and code != \"\" -> Map.put(extra, key, code)\n        _carried_by_the_path_or_not_asked_for -> extra\n      end\n\n    case URI.encode_query(query) do\n      \"\" -> path\n      encoded -> path <> \"?\" <> encoded\n    end\nend\n"
+          "code": "# THE ADDRESS OF AN EDITION, built by `site_path/2` for the site the page renders for — in the\n# template and in the task a block reads in alike, because `MishkaGervaz.Messages.start_async/4`\n# hands the task the page's site. Each segment is appended to the base, and a `:lang` in the base —\n# in any position, /:lang/docs or /docs/:lang — is filled with the language of the edition being\n# linked to, not the one the page is read in, which is the only way a link to an edition in ANOTHER\n# language can be built. The address is the one the site's URL mode gives that language:\n# /docs/<document> in a first language the site leaves unprefixed, /ar/docs/<document> in Arabic. A\n# base without the segment carries the language as a query key instead, so nothing appends it twice.\n# An edition whose language this site does not publish, or cannot be read, gets no link rather than\n# a link to a 404.\nnumbered = Enum.with_index(segments)\npattern = Enum.reduce(numbered, to_string(base), fn {_segment, at}, acc -> acc <> \"/:segment#{at}\" end)\n\ncaptures =\n  numbered\n  |> Map.new(fn {segment, at} -> {\"segment#{at}\", to_string(segment)} end)\n  |> Map.put(\"lang\", trimmed(language))\n\ncase site_path(pattern, captures) do\n  nil ->\n    nil\n\n  path ->\n    in_path? = \":lang\" in String.split(to_string(base), \"/\")\n\n    query =\n      case {in_path?, trimmed(lang_param), trimmed(language)} do\n        {false, key, code} when key != \"\" and code != \"\" -> Map.put(extra, key, code)\n        _carried_by_the_path_or_not_asked_for -> extra\n      end\n\n    case URI.encode_query(query) do\n      \"\" -> path\n      encoded -> path <> \"?\" <> encoded\n    end\nend\n"
         },
         {
           "name": "document_href",
@@ -425,7 +425,7 @@
         {
           "name": "text_direction",
           "args": "language",
-          "code": "case trimmed(language) do\n  code when code in ~w(fa ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
+          "code": "case trimmed(language) do\n  code when code in ~w(ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
         },
         {
           "name": "page_lang",
@@ -663,7 +663,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "The language this page is written in. A slug names one edition per site whatever language it is in, so naming the language here is what stops an English document being served inside a Persian page. Left empty the slug decides on its own."
+            "doc": "The language this page is written in. A slug names one edition per site whatever language it is in, so naming the language here is what stops an English document being served inside an Arabic page. Left empty the slug decides on its own."
           }
         },
         {
@@ -998,7 +998,7 @@
         {
           "name": "doc_href",
           "args": "base, segments, language, lang_param, extra",
-          "code": "# THE ADDRESS OF AN EDITION, built by `site_path/2` for the site the page renders for — in the\n# template and in the task a block reads in alike, because `MishkaGervaz.Messages.start_async/4`\n# hands the task the page's site. Each segment is appended to the base, and a `:lang` in the base —\n# in any position, /:lang/docs or /docs/:lang — is filled with the language of the edition being\n# linked to, not the one the page is read in, which is the only way a link to an edition in ANOTHER\n# language can be built. The address is the one the site's URL mode gives that language:\n# /docs/<document> in a first language the site leaves unprefixed, /fa/docs/<document> in Persian. A\n# base without the segment carries the language as a query key instead, so nothing appends it twice.\n# An edition whose language this site does not publish, or cannot be read, gets no link rather than\n# a link to a 404.\nnumbered = Enum.with_index(segments)\npattern = Enum.reduce(numbered, to_string(base), fn {_segment, at}, acc -> acc <> \"/:segment#{at}\" end)\n\ncaptures =\n  numbered\n  |> Map.new(fn {segment, at} -> {\"segment#{at}\", to_string(segment)} end)\n  |> Map.put(\"lang\", trimmed(language))\n\ncase site_path(pattern, captures) do\n  nil ->\n    nil\n\n  path ->\n    in_path? = \":lang\" in String.split(to_string(base), \"/\")\n\n    query =\n      case {in_path?, trimmed(lang_param), trimmed(language)} do\n        {false, key, code} when key != \"\" and code != \"\" -> Map.put(extra, key, code)\n        _carried_by_the_path_or_not_asked_for -> extra\n      end\n\n    case URI.encode_query(query) do\n      \"\" -> path\n      encoded -> path <> \"?\" <> encoded\n    end\nend\n"
+          "code": "# THE ADDRESS OF AN EDITION, built by `site_path/2` for the site the page renders for — in the\n# template and in the task a block reads in alike, because `MishkaGervaz.Messages.start_async/4`\n# hands the task the page's site. Each segment is appended to the base, and a `:lang` in the base —\n# in any position, /:lang/docs or /docs/:lang — is filled with the language of the edition being\n# linked to, not the one the page is read in, which is the only way a link to an edition in ANOTHER\n# language can be built. The address is the one the site's URL mode gives that language:\n# /docs/<document> in a first language the site leaves unprefixed, /ar/docs/<document> in Arabic. A\n# base without the segment carries the language as a query key instead, so nothing appends it twice.\n# An edition whose language this site does not publish, or cannot be read, gets no link rather than\n# a link to a 404.\nnumbered = Enum.with_index(segments)\npattern = Enum.reduce(numbered, to_string(base), fn {_segment, at}, acc -> acc <> \"/:segment#{at}\" end)\n\ncaptures =\n  numbered\n  |> Map.new(fn {segment, at} -> {\"segment#{at}\", to_string(segment)} end)\n  |> Map.put(\"lang\", trimmed(language))\n\ncase site_path(pattern, captures) do\n  nil ->\n    nil\n\n  path ->\n    in_path? = \":lang\" in String.split(to_string(base), \"/\")\n\n    query =\n      case {in_path?, trimmed(lang_param), trimmed(language)} do\n        {false, key, code} when key != \"\" and code != \"\" -> Map.put(extra, key, code)\n        _carried_by_the_path_or_not_asked_for -> extra\n      end\n\n    case URI.encode_query(query) do\n      \"\" -> path\n      encoded -> path <> \"?\" <> encoded\n    end\nend\n"
         },
         {
           "name": "document_href",
@@ -1028,7 +1028,7 @@
         {
           "name": "text_direction",
           "args": "language",
-          "code": "case trimmed(language) do\n  code when code in ~w(fa ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
+          "code": "case trimmed(language) do\n  code when code in ~w(ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
         },
         {
           "name": "first_row",
@@ -1048,7 +1048,7 @@
         {
           "name": "only_language",
           "args": "query, wanted",
-          "code": "# A PAGE WRITTEN IN ONE LANGUAGE SERVES THAT LANGUAGE'S EDITION AND NO OTHER. A slug names one\n# document per site whatever language it is written in, so without this /fa/docs/<english-slug>\n# answers the English document inside a Persian, right-to-left page, with nothing saying the URL was\n# wrong. Left empty the block sits on a page that does not address languages at all, and the slug\n# decides on its own.\nrequire Ash.Query\n\ncase wanted do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
+          "code": "# A PAGE WRITTEN IN ONE LANGUAGE SERVES THAT LANGUAGE'S EDITION AND NO OTHER. A slug names one\n# document per site whatever language it is written in, so without this /ar/docs/<english-slug>\n# answers the English document inside an Arabic, right-to-left page, with nothing saying the URL was\n# wrong. Left empty the block sits on a page that does not address languages at all, and the slug\n# decides on its own.\nrequire Ash.Query\n\ncase wanted do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
         },
         {
           "name": "workspace_row",
@@ -1163,7 +1163,7 @@
         {
           "name": "anchor_slug",
           "args": "text",
-          "code": "# A TITLE'S OWN WORDS, IN ANY ALPHABET: lower case, every run of what is not a letter or a digit\n# one `-`, none at either end, and `\"\"` when nothing is left. `[^a-z0-9]` would empty a Persian or\n# Arabic title, so letters and digits are matched by their Unicode category. `doc-section` and\n# `doc-toc` carry this, `anchors_of/3`, `free_anchor/3` and `note_anchors/1` word for word, so a\n# heading and a note are named by one rule in both.\ntext\n|> to_string()\n|> String.downcase()\n|> String.replace(~r/[^\\p{L}\\p{N}]+/u, \"-\")\n|> String.trim(\"-\")\n"
+          "code": "# A TITLE'S OWN WORDS, IN ANY ALPHABET: lower case, every run of what is not a letter or a digit\n# one `-`, none at either end, and `\"\"` when nothing is left. `[^a-z0-9]` would empty a Hebrew or\n# Arabic title, so letters and digits are matched by their Unicode category. `doc-section` and\n# `doc-toc` carry this, `anchors_of/3`, `free_anchor/3` and `note_anchors/1` word for word, so a\n# heading and a note are named by one rule in both.\ntext\n|> to_string()\n|> String.downcase()\n|> String.replace(~r/[^\\p{L}\\p{N}]+/u, \"-\")\n|> String.trim(\"-\")\n"
         },
         {
           "name": "anchors_of",
@@ -1700,7 +1700,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "The language this page is written in. A slug names one edition per site whatever language it is in, so naming the language here is what stops an English document's contents appearing in a Persian page. Left empty the slug decides on its own."
+            "doc": "The language this page is written in. A slug names one edition per site whatever language it is in, so naming the language here is what stops an English document's contents appearing in an Arabic page. Left empty the slug decides on its own."
           }
         },
         {
@@ -1886,7 +1886,7 @@
         {
           "name": "doc_href",
           "args": "base, segments, language, lang_param, extra",
-          "code": "# THE ADDRESS OF AN EDITION, built by `site_path/2` for the site the page renders for — in the\n# template and in the task a block reads in alike, because `MishkaGervaz.Messages.start_async/4`\n# hands the task the page's site. Each segment is appended to the base, and a `:lang` in the base —\n# in any position, /:lang/docs or /docs/:lang — is filled with the language of the edition being\n# linked to, not the one the page is read in, which is the only way a link to an edition in ANOTHER\n# language can be built. The address is the one the site's URL mode gives that language:\n# /docs/<document> in a first language the site leaves unprefixed, /fa/docs/<document> in Persian. A\n# base without the segment carries the language as a query key instead, so nothing appends it twice.\n# An edition whose language this site does not publish, or cannot be read, gets no link rather than\n# a link to a 404.\nnumbered = Enum.with_index(segments)\npattern = Enum.reduce(numbered, to_string(base), fn {_segment, at}, acc -> acc <> \"/:segment#{at}\" end)\n\ncaptures =\n  numbered\n  |> Map.new(fn {segment, at} -> {\"segment#{at}\", to_string(segment)} end)\n  |> Map.put(\"lang\", trimmed(language))\n\ncase site_path(pattern, captures) do\n  nil ->\n    nil\n\n  path ->\n    in_path? = \":lang\" in String.split(to_string(base), \"/\")\n\n    query =\n      case {in_path?, trimmed(lang_param), trimmed(language)} do\n        {false, key, code} when key != \"\" and code != \"\" -> Map.put(extra, key, code)\n        _carried_by_the_path_or_not_asked_for -> extra\n      end\n\n    case URI.encode_query(query) do\n      \"\" -> path\n      encoded -> path <> \"?\" <> encoded\n    end\nend\n"
+          "code": "# THE ADDRESS OF AN EDITION, built by `site_path/2` for the site the page renders for — in the\n# template and in the task a block reads in alike, because `MishkaGervaz.Messages.start_async/4`\n# hands the task the page's site. Each segment is appended to the base, and a `:lang` in the base —\n# in any position, /:lang/docs or /docs/:lang — is filled with the language of the edition being\n# linked to, not the one the page is read in, which is the only way a link to an edition in ANOTHER\n# language can be built. The address is the one the site's URL mode gives that language:\n# /docs/<document> in a first language the site leaves unprefixed, /ar/docs/<document> in Arabic. A\n# base without the segment carries the language as a query key instead, so nothing appends it twice.\n# An edition whose language this site does not publish, or cannot be read, gets no link rather than\n# a link to a 404.\nnumbered = Enum.with_index(segments)\npattern = Enum.reduce(numbered, to_string(base), fn {_segment, at}, acc -> acc <> \"/:segment#{at}\" end)\n\ncaptures =\n  numbered\n  |> Map.new(fn {segment, at} -> {\"segment#{at}\", to_string(segment)} end)\n  |> Map.put(\"lang\", trimmed(language))\n\ncase site_path(pattern, captures) do\n  nil ->\n    nil\n\n  path ->\n    in_path? = \":lang\" in String.split(to_string(base), \"/\")\n\n    query =\n      case {in_path?, trimmed(lang_param), trimmed(language)} do\n        {false, key, code} when key != \"\" and code != \"\" -> Map.put(extra, key, code)\n        _carried_by_the_path_or_not_asked_for -> extra\n      end\n\n    case URI.encode_query(query) do\n      \"\" -> path\n      encoded -> path <> \"?\" <> encoded\n    end\nend\n"
         },
         {
           "name": "document_href",
@@ -1916,7 +1916,7 @@
         {
           "name": "text_direction",
           "args": "language",
-          "code": "case trimmed(language) do\n  code when code in ~w(fa ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
+          "code": "case trimmed(language) do\n  code when code in ~w(ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
         },
         {
           "name": "first_row",
@@ -1936,7 +1936,7 @@
         {
           "name": "only_language",
           "args": "query, wanted",
-          "code": "# A PAGE WRITTEN IN ONE LANGUAGE SERVES THAT LANGUAGE'S EDITION AND NO OTHER. A slug names one\n# document per site whatever language it is written in, so without this /fa/docs/<english-slug>\n# answers the English document inside a Persian, right-to-left page, with nothing saying the URL was\n# wrong. Left empty the block sits on a page that does not address languages at all, and the slug\n# decides on its own.\nrequire Ash.Query\n\ncase wanted do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
+          "code": "# A PAGE WRITTEN IN ONE LANGUAGE SERVES THAT LANGUAGE'S EDITION AND NO OTHER. A slug names one\n# document per site whatever language it is written in, so without this /ar/docs/<english-slug>\n# answers the English document inside an Arabic, right-to-left page, with nothing saying the URL was\n# wrong. Left empty the block sits on a page that does not address languages at all, and the slug\n# decides on its own.\nrequire Ash.Query\n\ncase wanted do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
         },
         {
           "name": "workspace_row",
@@ -2175,7 +2175,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "The language this page is written in. A slug names one edition per site whatever language it is in, so naming the language here is what stops an English page's contents appearing beside a Persian one. Left empty the slug decides on its own."
+            "doc": "The language this page is written in. A slug names one edition per site whatever language it is in, so naming the language here is what stops an English page's contents appearing beside an Arabic one. Left empty the slug decides on its own."
           }
         },
         {
@@ -2331,7 +2331,7 @@
         {
           "name": "text_direction",
           "args": "language",
-          "code": "case trimmed(language) do\n  code when code in ~w(fa ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
+          "code": "case trimmed(language) do\n  code when code in ~w(ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
         },
         {
           "name": "enough?",
@@ -2356,7 +2356,7 @@
         {
           "name": "only_language",
           "args": "query, wanted",
-          "code": "# A PAGE WRITTEN IN ONE LANGUAGE SERVES THAT LANGUAGE'S EDITION AND NO OTHER. A slug names one\n# document per site whatever language it is written in, so without this /fa/docs/<english-slug>\n# answers the English document inside a Persian page, with nothing saying the URL was wrong.\nrequire Ash.Query\n\ncase wanted do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
+          "code": "# A PAGE WRITTEN IN ONE LANGUAGE SERVES THAT LANGUAGE'S EDITION AND NO OTHER. A slug names one\n# document per site whatever language it is written in, so without this /ar/docs/<english-slug>\n# answers the English document inside an Arabic page, with nothing saying the URL was wrong.\nrequire Ash.Query\n\ncase wanted do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
         },
         {
           "name": "workspace_row",
@@ -2436,7 +2436,7 @@
         {
           "name": "anchor_slug",
           "args": "text",
-          "code": "# A TITLE'S OWN WORDS, IN ANY ALPHABET: lower case, every run of what is not a letter or a digit\n# one `-`, none at either end, and `\"\"` when nothing is left. `[^a-z0-9]` would empty a Persian or\n# Arabic title, so letters and digits are matched by their Unicode category. `doc-section` and\n# `doc-toc` carry this, `anchors_of/3`, `free_anchor/3` and `note_anchors/1` word for word, so a\n# heading and a note are named by one rule in both.\ntext\n|> to_string()\n|> String.downcase()\n|> String.replace(~r/[^\\p{L}\\p{N}]+/u, \"-\")\n|> String.trim(\"-\")\n"
+          "code": "# A TITLE'S OWN WORDS, IN ANY ALPHABET: lower case, every run of what is not a letter or a digit\n# one `-`, none at either end, and `\"\"` when nothing is left. `[^a-z0-9]` would empty a Hebrew or\n# Arabic title, so letters and digits are matched by their Unicode category. `doc-section` and\n# `doc-toc` carry this, `anchors_of/3`, `free_anchor/3` and `note_anchors/1` word for word, so a\n# heading and a note are named by one rule in both.\ntext\n|> to_string()\n|> String.downcase()\n|> String.replace(~r/[^\\p{L}\\p{N}]+/u, \"-\")\n|> String.trim(\"-\")\n"
         },
         {
           "name": "anchors_of",
@@ -2597,7 +2597,7 @@
           "type": "string",
           "opts": {
             "default": "",
-            "doc": "The language this page is written in. A slug names one edition per site whatever language it is in, so naming the language here is what stops an English document answering a Persian page's URL. Left empty the slug decides on its own."
+            "doc": "The language this page is written in. A slug names one edition per site whatever language it is in, so naming the language here is what stops an English document answering an Arabic page's URL. Left empty the slug decides on its own."
           }
         },
         {
@@ -2770,7 +2770,7 @@
         {
           "name": "doc_href",
           "args": "base, segments, language, lang_param, extra",
-          "code": "# THE ADDRESS OF AN EDITION, built by `site_path/2` for the site the page renders for — in the\n# template and in the task a block reads in alike, because `MishkaGervaz.Messages.start_async/4`\n# hands the task the page's site. Each segment is appended to the base, and a `:lang` in the base —\n# in any position, /:lang/docs or /docs/:lang — is filled with the language of the edition being\n# linked to, not the one the page is read in, which is the only way a link to an edition in ANOTHER\n# language can be built. The address is the one the site's URL mode gives that language:\n# /docs/<document> in a first language the site leaves unprefixed, /fa/docs/<document> in Persian. A\n# base without the segment carries the language as a query key instead, so nothing appends it twice.\n# An edition whose language this site does not publish, or cannot be read, gets no link rather than\n# a link to a 404.\nnumbered = Enum.with_index(segments)\npattern = Enum.reduce(numbered, to_string(base), fn {_segment, at}, acc -> acc <> \"/:segment#{at}\" end)\n\ncaptures =\n  numbered\n  |> Map.new(fn {segment, at} -> {\"segment#{at}\", to_string(segment)} end)\n  |> Map.put(\"lang\", trimmed(language))\n\ncase site_path(pattern, captures) do\n  nil ->\n    nil\n\n  path ->\n    in_path? = \":lang\" in String.split(to_string(base), \"/\")\n\n    query =\n      case {in_path?, trimmed(lang_param), trimmed(language)} do\n        {false, key, code} when key != \"\" and code != \"\" -> Map.put(extra, key, code)\n        _carried_by_the_path_or_not_asked_for -> extra\n      end\n\n    case URI.encode_query(query) do\n      \"\" -> path\n      encoded -> path <> \"?\" <> encoded\n    end\nend\n"
+          "code": "# THE ADDRESS OF AN EDITION, built by `site_path/2` for the site the page renders for — in the\n# template and in the task a block reads in alike, because `MishkaGervaz.Messages.start_async/4`\n# hands the task the page's site. Each segment is appended to the base, and a `:lang` in the base —\n# in any position, /:lang/docs or /docs/:lang — is filled with the language of the edition being\n# linked to, not the one the page is read in, which is the only way a link to an edition in ANOTHER\n# language can be built. The address is the one the site's URL mode gives that language:\n# /docs/<document> in a first language the site leaves unprefixed, /ar/docs/<document> in Arabic. A\n# base without the segment carries the language as a query key instead, so nothing appends it twice.\n# An edition whose language this site does not publish, or cannot be read, gets no link rather than\n# a link to a 404.\nnumbered = Enum.with_index(segments)\npattern = Enum.reduce(numbered, to_string(base), fn {_segment, at}, acc -> acc <> \"/:segment#{at}\" end)\n\ncaptures =\n  numbered\n  |> Map.new(fn {segment, at} -> {\"segment#{at}\", to_string(segment)} end)\n  |> Map.put(\"lang\", trimmed(language))\n\ncase site_path(pattern, captures) do\n  nil ->\n    nil\n\n  path ->\n    in_path? = \":lang\" in String.split(to_string(base), \"/\")\n\n    query =\n      case {in_path?, trimmed(lang_param), trimmed(language)} do\n        {false, key, code} when key != \"\" and code != \"\" -> Map.put(extra, key, code)\n        _carried_by_the_path_or_not_asked_for -> extra\n      end\n\n    case URI.encode_query(query) do\n      \"\" -> path\n      encoded -> path <> \"?\" <> encoded\n    end\nend\n"
         },
         {
           "name": "document_href",
@@ -2790,7 +2790,7 @@
         {
           "name": "text_direction",
           "args": "language",
-          "code": "case trimmed(language) do\n  code when code in ~w(fa ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
+          "code": "case trimmed(language) do\n  code when code in ~w(ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
         },
         {
           "name": "first_row",
@@ -2815,7 +2815,7 @@
         {
           "name": "only_language",
           "args": "query, wanted",
-          "code": "# A PAGE WRITTEN IN ONE LANGUAGE SERVES THAT LANGUAGE'S EDITION AND NO OTHER. A slug names one\n# document per site whatever language it is written in, so without this /fa/docs/<english-slug>\n# answers the English document inside a Persian page, with nothing saying the URL was wrong.\nrequire Ash.Query\n\ncase wanted do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
+          "code": "# A PAGE WRITTEN IN ONE LANGUAGE SERVES THAT LANGUAGE'S EDITION AND NO OTHER. A slug names one\n# document per site whatever language it is written in, so without this /ar/docs/<english-slug>\n# answers the English document inside an Arabic page, with nothing saying the URL was wrong.\nrequire Ash.Query\n\ncase wanted do\n  \"\" -> query\n  \"all\" -> query\n  code -> Ash.Query.filter(query, language == ^code)\nend\n"
         },
         {
           "name": "workspace_row",
@@ -3856,7 +3856,7 @@
         {
           "name": "text_direction",
           "args": "language",
-          "code": "case trimmed(language) do\n  code when code in ~w(fa ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
+          "code": "case trimmed(language) do\n  code when code in ~w(ar he ur ps ckb dv yi) -> \"rtl\"\n  _left_to_right_or_unknown -> \"auto\"\nend\n"
         },
         {
           "name": "first_row",
@@ -3876,7 +3876,7 @@
         {
           "name": "doc_href",
           "args": "base, segments, language, lang_param, extra",
-          "code": "# THE ADDRESS OF AN EDITION, built by `site_path/2` for the site the page renders for — in the\n# template and in the task a block reads in alike, because `MishkaGervaz.Messages.start_async/4`\n# hands the task the page's site. Each segment is appended to the base, and a `:lang` in the base —\n# in any position, /:lang/docs or /docs/:lang — is filled with the language of the edition being\n# linked to, not the one the page is read in, which is the only way a link to an edition in ANOTHER\n# language can be built. The address is the one the site's URL mode gives that language:\n# /docs/<document> in a first language the site leaves unprefixed, /fa/docs/<document> in Persian. A\n# base without the segment carries the language as a query key instead, so nothing appends it twice.\n# An edition whose language this site does not publish, or cannot be read, gets no link rather than\n# a link to a 404.\nnumbered = Enum.with_index(segments)\npattern = Enum.reduce(numbered, to_string(base), fn {_segment, at}, acc -> acc <> \"/:segment#{at}\" end)\n\ncaptures =\n  numbered\n  |> Map.new(fn {segment, at} -> {\"segment#{at}\", to_string(segment)} end)\n  |> Map.put(\"lang\", trimmed(language))\n\ncase site_path(pattern, captures) do\n  nil ->\n    nil\n\n  path ->\n    in_path? = \":lang\" in String.split(to_string(base), \"/\")\n\n    query =\n      case {in_path?, trimmed(lang_param), trimmed(language)} do\n        {false, key, code} when key != \"\" and code != \"\" -> Map.put(extra, key, code)\n        _carried_by_the_path_or_not_asked_for -> extra\n      end\n\n    case URI.encode_query(query) do\n      \"\" -> path\n      encoded -> path <> \"?\" <> encoded\n    end\nend\n"
+          "code": "# THE ADDRESS OF AN EDITION, built by `site_path/2` for the site the page renders for — in the\n# template and in the task a block reads in alike, because `MishkaGervaz.Messages.start_async/4`\n# hands the task the page's site. Each segment is appended to the base, and a `:lang` in the base —\n# in any position, /:lang/docs or /docs/:lang — is filled with the language of the edition being\n# linked to, not the one the page is read in, which is the only way a link to an edition in ANOTHER\n# language can be built. The address is the one the site's URL mode gives that language:\n# /docs/<document> in a first language the site leaves unprefixed, /ar/docs/<document> in Arabic. A\n# base without the segment carries the language as a query key instead, so nothing appends it twice.\n# An edition whose language this site does not publish, or cannot be read, gets no link rather than\n# a link to a 404.\nnumbered = Enum.with_index(segments)\npattern = Enum.reduce(numbered, to_string(base), fn {_segment, at}, acc -> acc <> \"/:segment#{at}\" end)\n\ncaptures =\n  numbered\n  |> Map.new(fn {segment, at} -> {\"segment#{at}\", to_string(segment)} end)\n  |> Map.put(\"lang\", trimmed(language))\n\ncase site_path(pattern, captures) do\n  nil ->\n    nil\n\n  path ->\n    in_path? = \":lang\" in String.split(to_string(base), \"/\")\n\n    query =\n      case {in_path?, trimmed(lang_param), trimmed(language)} do\n        {false, key, code} when key != \"\" and code != \"\" -> Map.put(extra, key, code)\n        _carried_by_the_path_or_not_asked_for -> extra\n      end\n\n    case URI.encode_query(query) do\n      \"\" -> path\n      encoded -> path <> \"?\" <> encoded\n    end\nend\n"
         },
         {
           "name": "document_href",

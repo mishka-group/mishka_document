@@ -79,13 +79,13 @@ defmodule MishkaDocument.Test.TagTest do
           Tag
           |> Ash.Changeset.for_create(
             :create,
-            %{name: "Test Tag", slug: "test-tag", language: "fa"},
+            %{name: "Test Tag", slug: "test-tag", language: "he"},
             tenant: site.id,
             authorize?: false
           )
           |> Ash.create!()
 
-        assert tag.language == "fa"
+        assert tag.language == "he"
       end
 
       test "allows setting language_group_id" do
@@ -439,12 +439,12 @@ defmodule MishkaDocument.Test.TagTest do
         # The first tag is the group; its translations name it.
         language_group_id = tag_en.language_group_id
 
-        tag_fa =
+        tag_he =
           create_document_tag!(
             site_id: site.id,
-            name: "برچسب فارسی",
-            slug: "farsi-tag",
-            language: "fa",
+            name: "תגית בעברית",
+            slug: "hebrew-tag",
+            language: "he",
             language_group_id: language_group_id
           )
 
@@ -465,7 +465,7 @@ defmodule MishkaDocument.Test.TagTest do
 
         variant_ids = Enum.map(tag_with_variants.language_variants, & &1.id)
         assert tag_en.id in variant_ids
-        assert tag_fa.id in variant_ids
+        assert tag_he.id in variant_ids
         assert tag_ar.id in variant_ids
       end
 

@@ -293,7 +293,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentSection do
               data-role="sec-versions"
               class="text-[10.5px] font-semibold text-[#a8a5a0]"
             >
-              ({dgettext("mishka_gervaz", "%{count} versions", count: @versions_count)})
+              ({dgettext("mishka_gervaz", "{$count} versions", count: @versions_count)})
             </span>
           </div>
 
@@ -353,18 +353,22 @@ defmodule MishkaDocumentWeb.Templates.DocumentSection do
               data-role="sec-words"
               class="text-[11px] font-semibold text-[#a8a5a0]"
             >
-              {dgettext("mishka_gervaz", "%{count} words", count: @words)}
+              {dgettext("mishka_gervaz", "{$count} words", count: @words)}
             </span>
             <span class="text-[11px] font-semibold text-[#a8a5a0]">{@date}</span>
             <span data-role="sec-contributors" class="text-[11px] font-semibold text-[#a8a5a0]">
-              {dngettext("mishka_gervaz", "1 contributor", "%{count} contributors", @contributors)}
+              {dgettext(
+                "mishka_gervaz",
+                ".input {$count :number}\n.match $count\none {{1 contributor}}\n* {{{$count} contributors}}",
+                count: @contributors
+              )}
             </span>
             <span
               :if={@pending > 0}
               class="inline-flex items-center gap-[5px] rounded-md bg-[#fbf1df] px-2 py-[3px] text-[10.5px] font-bold text-[#a5691a]"
             >
               <span class="size-[5px] rounded-full bg-[#cf8a24]"></span>
-              {dgettext("mishka_gervaz", "%{count} pending", count: @pending)}
+              {dgettext("mishka_gervaz", "{$count} pending", count: @pending)}
             </span>
 
             <span class="flex-1 max-[560px]:hidden!"></span>

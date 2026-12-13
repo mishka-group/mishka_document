@@ -256,15 +256,15 @@ defmodule MishkaDocument.DocumentAddressTest do
     test "lets a translation share an address that holds the language", %{site: site} do
       {:ok, english} = create(site, %{slug: "product", path: "/:lang/product/docs"})
 
-      assert {:ok, persian} =
+      assert {:ok, hebrew} =
                create(site, %{
-                 slug: "product-fa",
-                 language: "fa",
+                 slug: "product-he",
+                 language: "he",
                  language_group_id: english.language_group_id,
                  path: "/:lang/product/docs"
                })
 
-      assert persian.path == english.path
+      assert hebrew.path == english.path
 
       {:error, error} =
         create(site, %{slug: "stranger", language: "ar", path: "/:lang/product/docs"})

@@ -80,6 +80,7 @@ defmodule MishkaDocument.PageSource do
 
   require Ash.Query
 
+  alias MishkaCmsCore.Localized
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaCmsCore.Runtime.PageSource, as: CorePageSource
   alias MishkaDocument.{Address, Note, Section, Workspace, WorkspaceVersion}
@@ -447,10 +448,17 @@ defmodule MishkaDocument.PageSource do
     |> Ash.Query.select(@page_fields)
     |> Ash.read(as ++ [page: false])
     |> rows()
-    |> Enum.sort_by(&{&1.order_position || 0, &1.title, &1.id})
+    |> Enum.sort_by(&{&1.order_position || 0, &1.id})
+    |> Enum.chunk_by(&(&1.order_position || 0))
+    |> Enum.flat_map(&by_title/1)
     |> Enum.group_by(& &1.workspace_version_id)
     |> then(&Map.merge(found, &1))
   end
+
+  # Pages at one position read in the reader's alphabetical order of their titles (CLDR collation,
+  # `Localized.sort_by/3`); a page alone at its position needs no sort key.
+  defp by_title([_alone] = pages), do: pages
+  defp by_title(pages), do: Localized.sort_by(pages, & &1.title)
 
   # The page the `section` capture names, else, on a document's own address, its version's front
   # page.

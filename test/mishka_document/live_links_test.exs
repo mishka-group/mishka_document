@@ -117,8 +117,8 @@ defmodule MishkaDocument.LiveLinksTest do
             "/docs/1.2.0",
             "/docs/v1.0.0-rc.1",
             "/docs/{{doc.version}}/install",
-            "/fa/docs/%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7",
-            "/fa/docs/راهنما",
+            "/ar/docs/%D8%AF%D9%84%D9%8A%D9%84",
+            "/ar/docs/دليل",
             "/apidocs",
             "/feedback",
             "/imagesets/one",
@@ -144,7 +144,7 @@ defmodule MishkaDocument.LiveLinksTest do
       do: Map.put(@links, :patch, MapSet.new(addresses, &helpers().address_key(&1)))
 
     defp patch_links,
-      do: patching(["/chelekom/docs/badge", "/chelekom/docs/badge?v=2", "/fa/docs/راهنما"])
+      do: patching(["/chelekom/docs/badge", "/chelekom/docs/badge?v=2", "/ar/docs/دليل"])
 
     defp kinds(html, links) do
       for attributes <- attributes(live(html, links)),
@@ -177,16 +177,16 @@ defmodule MishkaDocument.LiveLinksTest do
             "/chelekom/docs/./badge",
             "/chelekom/docs/x/../badge",
             "/chelekom/docs/badge?v=2",
-            "/fa/docs/راهنما",
-            "/fa/docs/%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7",
+            "/ar/docs/دليل",
+            "/ar/docs/%D8%AF%D9%84%D9%8A%D9%84",
             "http://docs.example.test/chelekom/docs/badge"
           ] do
         assert kinds(anchor(href), patch_links()) == ["patch"], "#{href} did not patch"
       end
 
-      keyed = patching(["/docs/a?lang=fa&v=2"])
+      keyed = patching(["/docs/a?lang=ar&v=2"])
 
-      for href <- ["/docs/a?v=2&lang=fa", "/docs/a?lang=fa&v=2#x"] do
+      for href <- ["/docs/a?v=2&lang=ar", "/docs/a?lang=ar&v=2#x"] do
         assert kinds(anchor(href), keyed) == ["patch"], "#{href} did not patch"
       end
     end
@@ -356,9 +356,9 @@ defmodule MishkaDocument.LiveLinksTest do
     end
 
     test "is told apart by its query too" do
-      links = %{@links | current: "/docs/mishka/install?lang=fa"}
+      links = %{@links | current: "/docs/mishka/install?lang=ar"}
 
-      assert live_hrefs(anchor("/docs/mishka/install?lang=fa#top"), links) == []
+      assert live_hrefs(anchor("/docs/mishka/install?lang=ar#top"), links) == []
       assert live_hrefs(anchor("/docs/mishka/install#top"), links) == ["/docs/mishka/install#top"]
     end
 

@@ -38,7 +38,7 @@ defmodule MishkaDocument.DraftApplyTest do
         site_id: site.id,
         workspace_version_id: version.id,
         slug: "translated",
-        language: "fa"
+        language: "ar"
       )
 
     page =

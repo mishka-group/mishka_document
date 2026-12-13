@@ -52,6 +52,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.IssueCommentsLive do
 
   alias MishkaCmsCore.Accounts.Helper
   alias MishkaCmsCore.Accounts.User
+  alias MishkaCmsCore.Localized
   require Ash.Query
 
   @comments_per_page 20
@@ -157,7 +158,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.IssueCommentsLive do
               </span>
               <span class="size-[3px] flex-none rounded-full bg-[#c3c0b8]"></span>
               <span class="text-[10.5px] font-medium text-[#a8a5a0]">
-                {Calendar.strftime(comment.inserted_at, "%Y-%m-%d %H:%M")}
+                {Localized.datetime(comment.inserted_at, :short)}
               </span>
               <div
                 :if={changeable?(comment, @master_user?)}

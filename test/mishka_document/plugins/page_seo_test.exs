@@ -40,7 +40,7 @@ defmodule MishkaDocument.Plugins.PageSeoTest do
       SettingsState.delete(site.id, "site.title")
     end)
 
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
     {:ok, _} = Settings.put("site.title", "The Studio", site_id: site.id)
 
     {:ok, site: site}
@@ -1158,9 +1158,9 @@ defmodule MishkaDocument.Plugins.PageSeoTest do
   describe "a document it may not show" do
     test "changes nothing else: a draft one, or one in another language", %{site: site} do
       document!(site, slug: "drafted", status: :draft)
-      document!(site, slug: "persian", language: "fa")
+      document!(site, slug: "arabic", language: "ar")
 
-      for slug <- ["drafted", "persian", "missing"] do
+      for slug <- ["drafted", "arabic", "missing"] do
         given = given(site, :workspace, %{"lang" => "en", "workspace" => slug})
         assert answer(given) == %{given | var_docs: answer(given).var_docs, card: false}
       end

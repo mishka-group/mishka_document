@@ -151,19 +151,19 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#document-kit-upgrade-headline",
                "#{@components} components behind the bundle"
              )
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#document-kit-upgrade-ready-0",
                "installed from 0.0.1, untouched"
              )
 
-      assert has_element?(view, "#document-kit-upgrade-safe", "Update #{@components} components")
+      assert has_text?(view, "#document-kit-upgrade-safe", "Update #{@components} components")
       refute has_element?(view, "#document-kit-upgrade-choice")
 
       assert component!(site, "doc-section").extra["ui_kit_version"] == "0.0.1",
@@ -183,7 +183,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
       view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
       html = view |> element("#document-kit-upgrade-safe") |> render_click()
 
-      assert html =~ "Updated #{@components} components"
+      assert unmarked(html) =~ "Updated #{@components} components"
 
       for component <- components(site) do
         assert UiKitUpgrade.digest(component) == component.extra["ui_kit_digest"],
@@ -193,7 +193,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
       html =
         view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert html =~ "up to date"
+      assert unmarked(html) =~ "up to date"
       refute has_element?(view, "#document-kit-upgrade-safe")
 
       close(view)
@@ -215,9 +215,9 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(view, "#document-kit-upgrade-choice-0", "doc-sidebar")
+      assert has_text?(view, "#document-kit-upgrade-choice-0", "doc-sidebar")
 
-      assert has_element?(
+      assert has_text?(
                view,
                "#document-kit-upgrade-safe",
                "Update #{@components - 1} components"
@@ -225,7 +225,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       html = view |> element("#document-kit-upgrade-safe") |> render_click()
 
-      assert html =~ "1 component left for you to decide on"
+      assert unmarked(html) =~ "1 component left for you to decide on"
       assert component!(site, "doc-sidebar").template == @mine
 
       view |> element("#document-kit-upgrade-all") |> render_click()
@@ -263,12 +263,12 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       view |> form("#document-kit-upgrade-form") |> render_submit(%{"site_id" => site.id})
 
-      assert has_element?(view, "#document-kit-upgrade-pages-behind-0", "/:lang/docs")
+      assert has_text?(view, "#document-kit-upgrade-pages-behind-0", "/:lang/docs")
       assert drafts(site, aged) == []
 
       html = view |> element("#document-kit-upgrade-pages-offer") |> render_click()
 
-      assert html =~ "Created 1 draft"
+      assert unmarked(html) =~ "Created 1 draft"
 
       assert [draft] = drafts(site, aged)
       assert draft.label == "Documentation sample page"
@@ -290,7 +290,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       html = render_submit(view, "kit_check", %{"site_id" => Ash.UUID.generate()})
 
-      assert html =~ "That is not a site this page can update."
+      assert unmarked(html) =~ "That is not a site this page can update."
       refute has_element?(view, "#document-kit-upgrade-report")
 
       close(view)
@@ -460,7 +460,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       html = view |> form("#document-provision-form") |> render_submit(%{"site_id" => site.id})
 
-      assert html =~ "Added"
+      assert unmarked(html) =~ "Added"
       assert length(components(site)) == @components
       assert Extensions.installed?(site.id, :mishka_document)
 
@@ -482,7 +482,7 @@ defmodule MishkaDocumentWeb.Test.KitUpgradeButtonTest do
 
       html = render_submit(view, "extension_install", %{"site_id" => other.id})
 
-      assert html =~ "Added"
+      assert unmarked(html) =~ "Added"
       assert length(components(site)) == @components
       assert components(other) == []
 

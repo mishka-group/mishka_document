@@ -38,6 +38,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
 
   alias MishkaCmsCore.Accounts.Checks.AccessPermissions
   alias MishkaCmsCore.LanguageEditions
+  alias MishkaCmsCore.Localized
   alias MishkaCmsCoreWeb.Templates.CardChrome, as: Shared
   alias MishkaDocument.WorkspaceAccent
   alias MishkaGervaz.Table.Templates.Shared, as: Gervaz
@@ -587,7 +588,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
             {dgettext("mishka_gervaz", "Language editions")}
           </span>
 
-          <%!-- The card names its own language first, as the banner does: a row reading only "FA" says
+          <%!-- The card names its own language first, as the banner does: a row reading only "AR" says
                 which edition exists but not which one you are looking at. --%>
           <span class={[
             "inline-flex flex-none items-center gap-1 rounded-[20px] border px-2 py-[3px] text-[9.5px] font-bold",
@@ -832,14 +833,15 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
   The tag chips the card carries, from the `tag_names` aggregate.
 
   A workspace has no tags of its own — its sections do — so this is a list of names gathered three
-  relationships away, and it can arrive unloaded like any other aggregate. Sorted so a card's chips
-  keep their order between renders, and capped: the design gives the row one line, and a workspace
+  relationships away, and it can arrive unloaded like any other aggregate. Sorted in the reader's
+  alphabetical order (CLDR collation, `MishkaCmsCore.Localized.sort/2`) so a card's chips keep their
+  order between renders, and capped: the design gives the row one line, and a workspace
   with forty tags would push everything below it off the card.
   """
   @tag_limit 3
 
   def tags(%{tag_names: names}) when is_list(names) do
-    names |> Enum.reject(&is_nil/1) |> Enum.uniq() |> Enum.sort() |> Enum.take(@tag_limit)
+    names |> Enum.reject(&is_nil/1) |> Enum.uniq() |> Localized.sort() |> Enum.take(@tag_limit)
   end
 
   def tags(_record), do: []
@@ -849,7 +851,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
 
   The collapsing rule and the self-join are `MishkaCmsCore.LanguageEditions`', shared with every other
   translatable admin list. What is workspace-specific is only what a chip shows beyond its language:
-  its own accent, and how far along that edition is, so the chip can read `FA · 76%`.
+  its own accent, and how far along that edition is, so the chip can read `AR · 76%`.
   """
   @spec editions(map()) :: [map()]
   def editions(record) do
@@ -1076,9 +1078,9 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
     ~H"""
     <div class="mt-[18px] flex flex-wrap items-center justify-between gap-3">
       <span class="text-[12px] font-medium text-[#a8a5a0]">
-        {dgettext("mishka_gervaz", "Showing %{count}", count: @shown)} · {dgettext(
+        {dgettext("mishka_gervaz", "Showing {$count}", count: @shown)} · {dgettext(
           "mishka_gervaz",
-          "Page %{page} of %{total}",
+          "Page {$page} of {$total}",
           page: @page,
           total: @total_pages
         )}

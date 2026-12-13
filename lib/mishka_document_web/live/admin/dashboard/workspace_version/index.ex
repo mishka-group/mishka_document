@@ -217,11 +217,17 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.WorkspaceVersion.Index do
 
   # What a created version says: what it copied, when it was copied from another.
   defp created_message(%WorkspaceVersion{__metadata__: %{cloned: cloned}} = version) do
-    gettext("Version %{version} created from %{source} — %{pages}, %{notes} copied",
+    gettext("Version {$version} created from {$source} — {$pages}, {$notes} copied",
       version: version.version_number,
       source: cloned.from,
-      pages: ngettext("1 page", "%{count} pages", cloned.pages),
-      notes: ngettext("1 note", "%{count} notes", cloned.notes)
+      pages:
+        gettext(".input {$count :number}\n.match $count\none {{1 page}}\n* {{{$count} pages}}",
+          count: cloned.pages
+        ),
+      notes:
+        gettext(".input {$count :number}\n.match $count\none {{1 note}}\n* {{{$count} notes}}",
+          count: cloned.notes
+        )
     )
   end
 

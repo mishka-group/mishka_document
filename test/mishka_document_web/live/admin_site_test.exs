@@ -114,7 +114,7 @@ defmodule MishkaDocumentWeb.Test.AdminSiteTest do
 
     view |> element("[data-testid=site-switcher-site-#{other.id}]") |> render_click()
 
-    assert {@home, _flash} = assert_redirect(view)
+    assert {@home <> _its_own_query, _flash} = assert_redirect(view)
     assert AdminSite.chosen(master) == other.id
 
     {:ok, view, _html} = live(conn, @home)
@@ -146,7 +146,7 @@ defmodule MishkaDocumentWeb.Test.AdminSiteTest do
 
     :ok = Task.await(Task.async(fn -> AdminSite.keep(master, other.id) end))
 
-    assert {@home, _flash} = assert_redirect(view)
+    assert {@home <> _its_own_query, _flash} = assert_redirect(view)
   end
 
   defp card_sites(html) do

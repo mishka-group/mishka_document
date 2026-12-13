@@ -25,7 +25,7 @@ defmodule MishkaDocument.PageSourceTest do
   setup do
     site = create_site!(active: true)
     on_exit(fn -> SettingsState.delete(site.id, "site.languages") end)
-    {:ok, _} = Settings.put("site.languages", ["en", "fa"], site_id: site.id)
+    {:ok, _} = Settings.put("site.languages", ["en", "ar"], site_id: site.id)
 
     %{site: site, editor: create_user_with_permissions!(@locked, site_id: site.id)}
   end
@@ -77,30 +77,30 @@ defmodule MishkaDocument.PageSourceTest do
   end
 
   # THE GUIDE IN TWO LANGUAGES, one page of it locked and a note on the open one.
-  defp guide!(site, english \\ [], persian \\ []) do
+  defp guide!(site, english \\ [], arabic \\ []) do
     guide = document!(site, Keyword.merge([name: "Guide", slug: "guide"], english))
     version = version!(site, guide)
     install = page!(site, version, "install")
     page!(site, version, "salaries", permissions: @locked)
     note!(site, install, "Before you start")
 
-    rahnama =
+    dalil =
       document!(
         site,
         Keyword.merge(
           [
             name: "Rahnama",
-            slug: "rahnama",
-            language: "fa",
+            slug: "dalil",
+            language: "ar",
             language_group_id: guide.language_group_id
           ],
-          persian
+          arabic
         )
       )
 
-    version!(site, rahnama)
+    version!(site, dalil)
 
-    %{guide: guide, version: version, install: install, rahnama: rahnama}
+    %{guide: guide, version: version, install: install, dalil: dalil}
   end
 
   # The map core hands the plugins for the page of `section` (or the front page, for `nil`) of the
@@ -142,6 +142,22 @@ defmodule MishkaDocument.PageSourceTest do
       assert source.lock == []
     end
 
+    test "lists pages at one position in the reader's alphabet, not by the bytes of their titles",
+         %{
+           site: site
+         } do
+      guide = document!(site, name: "Guide", slug: "guide")
+      version = version!(site, guide)
+
+      for {{title, position}, index} <-
+            Enum.with_index([{"Aaron", 1}, {"Zoe", 0}, {"eve", 0}, {"Émile", 0}]),
+          do: page!(site, version, "page-#{index}", title: title, order_position: position)
+
+      source = Localize.with_locale(:en, fn -> PageSource.read(request(site, "guide", nil)) end)
+
+      assert Enum.map(source.pages, & &1.title) == ["Émile", "eve", "Zoe", "Aaron"]
+    end
+
     # EACH ROW AS THE VISITOR READS IT: a page locked to a permission is not among a guest's pages,
     # and asked for by its address it is no page at all.
     test "leaves out a page locked to a permission the visitor does not hold", %{
@@ -166,14 +182,14 @@ defmodule MishkaDocument.PageSourceTest do
       site: site,
       editor: editor
     } do
-      %{rahnama: rahnama} = guide!(site, [], permissions: @locked)
+      %{dalil: dalil} = guide!(site, [], permissions: @locked)
 
       assert PageSource.read(request(site, "guide", "install")).editions == []
 
-      assert [%{id: id, slug: "rahnama", language: "fa", versions: [_one]}] =
+      assert [%{id: id, slug: "dalil", language: "ar", versions: [_one]}] =
                PageSource.read(request(site, "guide", "install", editor)).editions
 
-      assert id == rahnama.id
+      assert id == dalil.id
     end
 
     test "never names a draft version, or a page nobody approved", %{site: site} do
@@ -211,8 +227,8 @@ defmodule MishkaDocument.PageSourceTest do
       assert source.pages == []
       assert source.page == nil and source.body == nil
 
-      # ITS OTHER EDITIONS ARE READ AS THE GUEST: the Persian one, which no lock names, is theirs.
-      assert Enum.map(source.editions, & &1.slug) == ["rahnama"]
+      # ITS OTHER EDITIONS ARE READ AS THE GUEST: the Arabic one, which no lock names, is theirs.
+      assert Enum.map(source.editions, & &1.slug) == ["dalil"]
     end
 
     test "is open to a reader holding the lock", %{site: site, editor: editor} do

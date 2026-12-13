@@ -187,7 +187,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.StatsLive do
        icon: "hero-document-text",
        tone: "bg-[#eeedfb] text-[#5b57d6]",
        value: Localized.number(total),
-       note: gettext("+%{count} this week", count: Localized.number(added)),
+       note: gettext("+{$count} this week", count: Localized.number(added)),
        note_tone: if(added > 0, do: "text-[#1f9d6b]", else: "text-[#8a877f]")
      }}
   end
@@ -202,7 +202,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.StatsLive do
        icon: "hero-users",
        tone: "bg-[#eeedfb] text-[#5b57d6]",
        value: Localized.number(total),
-       note: gettext("%{count} active in the last day", count: Localized.number(active)),
+       note: gettext("{$count} active in the last day", count: Localized.number(active)),
        note_tone: "text-[#8a877f]"
      }}
   end
@@ -218,7 +218,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.StatsLive do
        tone: "bg-[#fbf1df] text-[#cf8a24]",
        value: percent(approved, total),
        note:
-         gettext("%{approved} of %{total} pages approved",
+         gettext("{$approved} of {$total} pages approved",
            approved: Localized.number(approved),
            total: Localized.number(total)
          ),
