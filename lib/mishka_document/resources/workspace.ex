@@ -1046,8 +1046,7 @@ defmodule MishkaDocument.Workspace do
     field :featured, :boolean, derives: "validate(boolean)"
     field :display_order, :integer, derives: "validate(optional=[integer, min_len=0])"
 
-    field :language, :string,
-      derives: "sanitize(trim, downcase) validate(optional=[string, max_len=20, language_code])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end
@@ -1100,6 +1099,7 @@ defmodule MishkaDocument.Workspace do
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantIsolation,
                 field: :language_group_id, resource: MishkaDocument.Workspace}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change &Ash.Changeset.force_change_attribute(&1, :site_id, &2.tenant)
       change {MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId, before_action?: true}
       change {Change, Languages.public_slug(language: :language)}
@@ -1123,6 +1123,8 @@ defmodule MishkaDocument.Workspace do
       validate present(:site_id)
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
@@ -1162,6 +1164,7 @@ defmodule MishkaDocument.Workspace do
                 )
       end
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       # Add metadata for event tracking
@@ -1191,6 +1194,7 @@ defmodule MishkaDocument.Workspace do
                 )
       end
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       # Add metadata for event tracking

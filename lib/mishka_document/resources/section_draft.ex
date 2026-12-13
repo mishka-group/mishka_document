@@ -1163,8 +1163,7 @@ defmodule MishkaDocument.SectionDraft do
     field :permissions, {:array, :string},
       derives: "sanitize(each=[trim, downcase], reject_empty, uniq) validate(list)"
 
-    field :language, :string,
-      derives: "sanitize(trim, downcase) validate(optional=[string, max_len=20, language_code])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end
@@ -1202,6 +1201,7 @@ defmodule MishkaDocument.SectionDraft do
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantIsolation,
                 field: :created_by_user_id, resource: MishkaCmsCore.Accounts.User}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change &Ash.Changeset.force_change_attribute(&1, :site_id, &2.tenant)
 
       change {Change, Languages.public_slug(language: :language)}
@@ -1233,6 +1233,8 @@ defmodule MishkaDocument.SectionDraft do
       validate present(:version_increment_type)
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
@@ -1286,6 +1288,7 @@ defmodule MishkaDocument.SectionDraft do
                 field: :parent_section_id,
                 message: dgettext_noop("errors", "Section draft cannot be its own parent.")}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       change MishkaDocument.Resources.Changes.HighlightCode
@@ -1322,6 +1325,7 @@ defmodule MishkaDocument.SectionDraft do
                 field: :parent_section_id,
                 message: dgettext_noop("errors", "Section draft cannot be its own parent.")}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       change MishkaDocument.Resources.Changes.HighlightCode

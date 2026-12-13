@@ -522,8 +522,7 @@ defmodule MishkaDocument.Tag do
     field :slug, :string,
       derives: "sanitize(trim) validate(string, not_empty, min_len=1, max_len=255)"
 
-    field :language, :string,
-      derives: "sanitize(trim, downcase) validate(string, not_empty, max_len=10, language_code)"
+    field :language, :string, derives: "sanitize(trim) validate(string, not_empty, max_len=10)"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end
@@ -544,6 +543,7 @@ defmodule MishkaDocument.Tag do
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantIsolation,
                 field: :language_group_id, resource: MishkaDocument.Tag}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change &Ash.Changeset.force_change_attribute(&1, :site_id, &2.tenant)
       change {Change, Languages.public_slug(language: :language)}
       change {MishkaCmsCore.Runtime.Resources.Changes.SetLanguageGroupId, before_action?: true}
@@ -564,6 +564,8 @@ defmodule MishkaDocument.Tag do
       validate present([:site_id])
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
@@ -600,6 +602,7 @@ defmodule MishkaDocument.Tag do
         message dgettext_noop("errors", "Cannot edit archived tag. Please unarchive it first.")
       end
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       # Add metadata for event tracking
@@ -626,6 +629,7 @@ defmodule MishkaDocument.Tag do
         message dgettext_noop("errors", "Cannot edit archived tag. Please unarchive it first.")
       end
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       change fn changeset, _context ->

@@ -1455,8 +1455,7 @@ defmodule MishkaDocument.Section do
     field :permissions, {:array, :string},
       derives: "sanitize(each=[trim, downcase], reject_empty, uniq) validate(list)"
 
-    field :language, :string,
-      derives: "sanitize(trim, downcase) validate(optional=[string, max_len=20, language_code])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
     field :section_lineage_id, :uuid, derives: "validate(optional=[uuid])"
@@ -1493,6 +1492,8 @@ defmodule MishkaDocument.Section do
 
     create :create do
       primary? true
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       # before/reject seam
       change MishkaCmsCore.Runtime.Resources.Changes.PluginBeforeHook
@@ -1559,6 +1560,8 @@ defmodule MishkaDocument.Section do
       validate present(:site_id)
 
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
@@ -1708,6 +1711,7 @@ defmodule MishkaDocument.Section do
                 field: :parent_section_id,
                 message: dgettext_noop("errors", "Section cannot be its own parent.")}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       change manage_relationship(:tag_ids, :tenant_tags,
@@ -1742,6 +1746,7 @@ defmodule MishkaDocument.Section do
                 field: :parent_section_id,
                 message: dgettext_noop("errors", "Section cannot be its own parent.")}
 
+      change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
       change {Change, Languages.public_slug(language: :language)}
 
       change manage_relationship(:tag_ids, :master_tags,
