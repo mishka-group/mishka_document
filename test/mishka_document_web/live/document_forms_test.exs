@@ -912,6 +912,15 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
 
         view |> element(picker) |> render_hook("relation_focus", %{"filter" => "permissions"})
         render_async(view, @await)
+
+        view
+        |> element("##{form}-form")
+        |> render_change(%{
+          "_search_permissions" => permission.name,
+          "_target" => ["_search_permissions"]
+        })
+
+        render_async(view, @await)
         view |> element("#{picker} [phx-value-id='#{permission.name}']") |> render_click()
 
         leave_edit(view, form, :save, changes)
