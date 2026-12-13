@@ -886,7 +886,7 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
 
   describe "who may open a document or a page of it" do
     test "is picked by name on a workspace's and a section's form, beside the SEO tags", ctx do
-      permission = create_permission!(name: "docs:members")
+      permission = named_permission!("docs:members")
 
       for {resource, path, record, changes} <- [
             {Workspace, @dashboard, ctx.workspace, %{name: "Members"}},
