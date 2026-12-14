@@ -72,6 +72,10 @@ config :mishka_cms_core, seed_announce: false
 # before they throttled anybody guessing a password.
 config :mishka_cms_core, MishkaCmsCore.Accounts.AuthRateLimit, limit: 1_000_000
 
+# A picture is read inline, in a process of the test BEAM, instead of a peer BEAM started for each
+# upload; only a test build reads this (`MishkaCmsCore.Isolated`).
+config :mishka_cms_core, MishkaCmsCore.Isolated, mode: :inline
+
 # Hashing is the single slowest thing in a suite that creates a user per test.
 config :bcrypt_elixir, log_rounds: 1
 
