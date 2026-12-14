@@ -97,7 +97,7 @@ defmodule MishkaDocument.MixProject do
       {:ash_events, "~> 0.8.2"},
       {:guarded_struct, "~> 0.1.12"},
       mishka_dep(:mishka_installer, "~> 0.1.19"),
-      mishka_dep(:mishka_slug, "~> 0.0.4"),
+      mishka_dep(:mishka_slug, "~> 0.0.5"),
       {:igniter, "~> 0.8.6", only: [:dev, :test]},
       {:credo, "~> 1.7 and >= 1.7.19", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.19.0", only: [:dev, :test], runtime: false},
