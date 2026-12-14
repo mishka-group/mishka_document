@@ -1576,6 +1576,9 @@ defmodule MishkaDocument.NoteDraft do
 
   # Every id this record holds names a record of its own site, whoever writes it.
   validations do
+    validate {MishkaCmsCore.Runtime.Resources.Validations.SeoTags, []},
+      on: [:create, :update]
+
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,
               field: :workspace_version_id,
               resource: MishkaDocument.WorkspaceVersion,

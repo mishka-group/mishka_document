@@ -1559,6 +1559,9 @@ defmodule MishkaDocument.Workspace do
   end
 
   validations do
+    validate {MishkaCmsCore.Runtime.Resources.Validations.SeoTags, []},
+      on: [:create, :update]
+
     validate MishkaDocument.Resources.Validations.DocumentAddress, on: [:create, :update]
 
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,

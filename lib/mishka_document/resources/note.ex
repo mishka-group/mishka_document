@@ -947,6 +947,9 @@ defmodule MishkaDocument.Note do
 
   # Every id this record holds names a record of its own site, whoever writes it.
   validations do
+    validate {MishkaCmsCore.Runtime.Resources.Validations.SeoTags, []},
+      on: [:create, :update]
+
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,
               field: :section_id,
               resource: MishkaDocument.Section,
