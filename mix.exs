@@ -95,7 +95,7 @@ defmodule MishkaDocument.MixProject do
       {:makeup_ts, "~> 0.2.2"},
       {:makeup_css, "~> 0.2.3"},
       {:ash_events, "~> 0.8.2"},
-      {:guarded_struct, "~> 0.1.11"},
+      {:guarded_struct, "~> 0.1.12"},
       mishka_dep(:mishka_installer, "~> 0.1.18"),
       mishka_dep(:mishka_slug, "~> 0.0.4"),
       {:igniter, "~> 0.8.6", only: [:dev, :test]},
