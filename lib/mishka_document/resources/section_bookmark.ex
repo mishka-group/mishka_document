@@ -17,7 +17,7 @@ defmodule MishkaDocument.SectionBookmark do
     otp_app: :mishka_document,
     domain: MishkaDocument,
     data_layer: AshPostgres.DataLayer,
-    extensions: [AshJsonApi.Resource],
+    extensions: [AshJsonApi.Resource, GuardedStruct.AshResource],
     authorizers: [Ash.Policy.Authorizer],
     notifiers: [MishkaCmsCore.Runtime.Resources.Notifiers.PluginHook]
 
@@ -49,8 +49,20 @@ defmodule MishkaDocument.SectionBookmark do
     includes [:section, :user]
   end
 
+  guardedstruct do
+    auto_wire true
+
+    field :section_id, :uuid, derives: "validate(uuid)"
+  end
+
   actions do
-    defaults [:read, :destroy]
+    defaults [:destroy]
+
+    read :read do
+      description "Lists bookmarks of pages: a person's own, or every one of a site for its section area"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept [:section_id, :user_id]
 

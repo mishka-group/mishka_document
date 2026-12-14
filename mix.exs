@@ -5,7 +5,7 @@
 defmodule MishkaDocument.MixProject do
   use Mix.Project
 
-  @version "0.0.5"
+  @version "0.0.6"
   @source_url "https://github.com/mishka-group/mishka_document"
 
   def project do
@@ -73,7 +73,7 @@ defmodule MishkaDocument.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:decimal, "~> 3.2"},
+      {:decimal, "~> 3.2 and >= 3.2.1"},
       {:sourceror, "~> 1.13", only: [:dev, :test]},
       {:lazy_html, "~> 0.1.16", only: :test},
       {:open_api_spex, "~> 3.22 and >= 3.22.4"},
@@ -82,7 +82,7 @@ defmodule MishkaDocument.MixProject do
       {:ash_postgres, "~> 2.16"},
       {:ash_json_api, "~> 1.8"},
       {:ash_phoenix, "~> 2.3 and >= 2.3.26"},
-      {:ash, "~> 3.40 and >= 3.40.1"},
+      {:ash, "~> 3.42 and >= 3.42.0"},
       {:html_sanitize_ex, "~> 1.5 and >= 1.5.6"},
       {:makeup, "~> 1.2 and >= 1.2.3"},
       {:makeup_elixir, "~> 1.0 and >= 1.0.1"},
@@ -95,8 +95,8 @@ defmodule MishkaDocument.MixProject do
       {:makeup_ts, "~> 0.2.2"},
       {:makeup_css, "~> 0.2.3"},
       {:ash_events, "~> 0.8.2"},
-      {:guarded_struct, "~> 0.1.11"},
-      mishka_dep(:mishka_installer, "~> 0.1.18"),
+      {:guarded_struct, "~> 0.1.12"},
+      mishka_dep(:mishka_installer, "~> 0.1.19"),
       mishka_dep(:mishka_slug, "~> 0.0.4"),
       {:igniter, "~> 0.8.6", only: [:dev, :test]},
       {:credo, "~> 1.7 and >= 1.7.19", only: [:dev, :test], runtime: false},
@@ -104,10 +104,10 @@ defmodule MishkaDocument.MixProject do
       {:mix_audit, "~> 2.1 and >= 2.1.5", only: [:dev, :test], runtime: false},
       {:jump_credo_checks, "~> 0.7.1", only: [:dev, :test], runtime: false},
       {:ex_slop, "~> 0.4.5", only: [:dev, :test], runtime: false},
-      {:ex_dna, "~> 1.5 and >= 1.5.4", only: [:dev, :test], runtime: false},
+      {:ex_dna, "~> 1.6 and >= 1.6.0", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4 and >= 1.4.9", only: [:dev, :test], runtime: false},
-      mishka_dep(:mishka_cms_core, "~> 0.0.8"),
-      mishka_dep(:mishka_gervaz, "~> 0.0.14"),
+      mishka_dep(:mishka_cms_core, "~> 0.0.9"),
+      mishka_dep(:mishka_gervaz, "~> 0.0.15"),
       # `mix hex.publish` builds the docs with it.
       {:ex_doc, "~> 0.40.5", only: :dev, runtime: false}
     ]

@@ -348,7 +348,11 @@ defmodule MishkaDocument.EventLog do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Reads the event log: a master every site's events, a site admin its own site's"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     read :master_read do
       description "Read all event logs - master users only"

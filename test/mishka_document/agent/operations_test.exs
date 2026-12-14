@@ -142,7 +142,7 @@ defmodule MishkaDocument.Agent.OperationsTest do
     } do
       for {name, _resource, _factory, _area, translated?} <- rows do
         description = Operation.lookup(name).description
-        assert is_binary(description)
+        assert byte_size(description) > 0
         assert description =~ "language" == translated?
       end
     end

@@ -1149,7 +1149,11 @@ defmodule MishkaDocument.SectionDraft do
   end
 
   actions do
-    defaults [:read]
+    read :read do
+      description "Lists the site's page drafts (tenant users)"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
 
     default_accept @admin_fields
 
@@ -1708,6 +1712,9 @@ defmodule MishkaDocument.SectionDraft do
 
   # Every id this record holds names a record of its own site, whoever writes it.
   validations do
+    validate {MishkaCmsCore.Runtime.Resources.Validations.SeoTags, []},
+      on: [:create, :update]
+
     validate {MishkaCmsCore.Runtime.Resources.Validations.SameSiteReference,
               field: :workspace_version_id,
               resource: MishkaDocument.WorkspaceVersion,

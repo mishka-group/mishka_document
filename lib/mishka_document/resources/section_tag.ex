@@ -30,6 +30,7 @@ defmodule MishkaDocument.SectionTag do
     otp_app: :mishka_document,
     domain: MishkaDocument,
     data_layer: AshPostgres.DataLayer,
+    extensions: [GuardedStruct.AshResource],
     authorizers: [Ash.Policy.Authorizer],
     notifiers: [MishkaCmsCore.Runtime.Resources.Notifiers.PluginHook]
 
@@ -46,8 +47,26 @@ defmodule MishkaDocument.SectionTag do
     end
   end
 
+  guardedstruct do
+    auto_wire true
+
+    field :section_id, :uuid, derives: "validate(uuid)"
+    field :tag_id, :uuid, derives: "validate(uuid)"
+  end
+
   actions do
-    defaults [:create, :read, :destroy]
+    defaults [:create]
+
+    read :read do
+      description "Lists which tag is on which page: a master every site's, a site admin its own site's"
+      primary? true
+      pagination offset?: true, keyset?: true, required?: false, countable: true
+    end
+
+    destroy :destroy do
+      description "Takes a tag off a page"
+      primary? true
+    end
 
     default_accept []
 
