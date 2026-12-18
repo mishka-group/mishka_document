@@ -507,7 +507,12 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
       pubsub_notification: notification
     )
 
-    {:noreply, load_front_page_async(socket)}
+    new_socket =
+      socket
+      |> load_front_page_async()
+      |> load_health_metrics_async()
+
+    {:noreply, new_socket}
   end
 
   @impl true
@@ -614,6 +619,17 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
   @impl true
   def handle_async(:load_front_page, {:ok, front_page}, socket),
     do: {:noreply, assign(socket, :front_page, front_page)}
+
+  @impl true
+  def handle_async(
+        :load_health_metrics,
+        {:ok, {id, metrics}},
+        %{assigns: %{workspace: %{id: id}}} = socket
+      ),
+      do: {:noreply, update(socket, :workspace, &%{&1 | health_metrics: metrics})}
+
+  @impl true
+  def handle_async(:load_health_metrics, _stale_or_failed, socket), do: {:noreply, socket}
 
   @impl true
   def handle_async(:load_front_page, {:exit, _reason}, socket),
@@ -922,6 +938,24 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
   end
 
   defp load_front_page_async(socket), do: socket
+
+  # THE HEADER'S FIGURES after a section of the workspace changed: only `:health_metrics` is read
+  # again, in one load. A burst of changes starts it again, and only the last answer is kept.
+  defp load_health_metrics_async(%{assigns: %{workspace: %{} = workspace}} = socket) do
+    current_user = socket.assigns.current_user
+
+    MishkaGervaz.Messages.start_async(socket, :load_health_metrics, fn ->
+      case Ash.load(workspace, [:health_metrics],
+             actor: current_user,
+             tenant: workspace.site_id
+           ) do
+        {:ok, loaded} -> {workspace.id, loaded.health_metrics}
+        _unread -> :unread
+      end
+    end)
+  end
+
+  defp load_health_metrics_async(socket), do: socket
 
   defp load_workspace_version(%User{site_id: nil} = user, id) do
     case Ash.get(MishkaDocument.WorkspaceVersion, id, action: :master_get, actor: user) do
