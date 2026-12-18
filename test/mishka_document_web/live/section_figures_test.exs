@@ -242,6 +242,31 @@ defmodule MishkaDocumentWeb.Test.SectionFiguresTest do
     end
   end
 
+  describe "the header" do
+    defp header_sections(view) do
+      [count | _] = texts(view, ~s([data-role="wshealth"] .text-white))
+      String.to_integer(count)
+    end
+
+    test "counts a page created while the page is open, with no reload", %{
+      conn: conn,
+      site: site,
+      version: version,
+      ada: ada
+    } do
+      view = open_sections(conn, site, version)
+      before = header_sections(view)
+
+      write!(Section, ada, site, title: "Upgrade", slug: "upgrade", version: version)
+
+      render(view)
+      render_async(view, @await)
+      assert header_sections(view) == before + 1
+
+      close(view)
+    end
+  end
+
   describe "the Contributor filter" do
     defp offered(view) do
       view
