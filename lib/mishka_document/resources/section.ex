@@ -186,6 +186,7 @@ defmodule MishkaDocument.Section do
     includes [
       :workspace_version,
       :parent_section,
+      :master_parent_section,
       :child_sections,
       :language_variants,
       :notes,

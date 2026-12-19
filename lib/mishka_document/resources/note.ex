@@ -139,7 +139,7 @@ defmodule MishkaDocument.Note do
   json_api do
     type "note"
 
-    includes [:section]
+    includes [:section, :master_section]
   end
 
   # Event tracking configuration for activity logging

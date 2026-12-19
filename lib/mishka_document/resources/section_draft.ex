@@ -187,7 +187,10 @@ defmodule MishkaDocument.SectionDraft do
       :source_section,
       :parent_section,
       :created_by_user,
-      :note_drafts
+      :note_drafts,
+      :master_workspace_version,
+      :master_source_section,
+      :master_parent_section
     ]
 
     paginated_includes [:note_drafts]

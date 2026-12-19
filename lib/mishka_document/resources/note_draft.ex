@@ -181,7 +181,11 @@ defmodule MishkaDocument.NoteDraft do
       :section,
       :section_draft,
       :source_note,
-      :created_by_user
+      :created_by_user,
+      :master_workspace_version,
+      :master_section,
+      :master_section_draft,
+      :master_source_note
     ]
 
     paginated_includes []
