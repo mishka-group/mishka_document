@@ -267,4 +267,29 @@ defmodule MishkaDocumentWeb.Test.AdminActionsTest do
       assert AdminActions.actions(AdminActions.context(workspace, version), nil) == []
     end
   end
+
+  describe "AdminActions.unreachable/1" do
+    test "lists the buttons that name no tool, or a tool no plugin serves" do
+      served = %{id: "served", agent_action: "document:workspace_version:publish"}
+      read_only = %{id: "read-only", agent_action: false}
+      undeclared = %{id: "undeclared", agent_action: nil}
+      unknown = %{id: "unknown", agent_action: "my_plugin:nothing:here"}
+
+      assert AdminActions.unreachable([served, read_only, undeclared, unknown]) ==
+               [undeclared, unknown]
+    end
+
+    test "a button's own agent_action is kept, and one of another shape is left out", %{
+      workspace: workspace,
+      version: version
+    } do
+      assert [%{id: "probe", agent_action: nil}] =
+               AdminActions.actions(AdminActions.context(workspace, version), nil)
+
+      assert AdminActions.unreachable(
+               AdminActions.actions(AdminActions.context(workspace, version), nil)
+             )
+             |> Enum.map(& &1.id) == ["probe"]
+    end
+  end
 end

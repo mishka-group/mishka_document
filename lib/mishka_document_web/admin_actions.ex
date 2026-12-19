@@ -43,7 +43,8 @@ defmodule MishkaDocumentWeb.AdminActions do
         label: gettext("Export"),
         icon: "hero-arrow-down-tray",
         component: MyPlugin.ExportPanel,
-        assigns: %{format: :pdf}
+        assigns: %{format: :pdf},
+        agent_action: "my_plugin:export:run"
       }
 
     * `:id` — lower-case letters, digits, `-` and `_`, starting with a letter or a digit; the
@@ -52,6 +53,11 @@ defmodule MishkaDocumentWeb.AdminActions do
     * `:icon` — a Heroicon class name (`hero-…`), or `nil`.
     * `:component` — a `Phoenix.LiveComponent` module.
     * `:assigns` — a map with atom keys, handed to the component.
+    * `:agent_action` — what a button does in the MCP hub: the name of the tool that does the same
+      (`MishkaCmsCore.Agent.Actions.lookup/1`, an Ash action its plugin declares on
+      `"agent:actions"`), or `false` for a button that changes nothing and needs none. A button
+      with neither is a panel operation an agent cannot reach; `unreachable/1` lists them, for the
+      plugin's own test.
 
   An action of any other shape is left out. An event that cannot run shows no button.
 
@@ -65,6 +71,7 @@ defmodule MishkaDocumentWeb.AdminActions do
   there. Closing the modal removes it.
   """
 
+  alias MishkaCmsCore.Agent.Actions
   alias MishkaInstaller.Event.Hook
 
   @event "document:workspace:admin_actions"
@@ -87,7 +94,8 @@ defmodule MishkaDocumentWeb.AdminActions do
           label: String.t(),
           icon: String.t() | nil,
           component: module(),
-          assigns: map()
+          assigns: map(),
+          agent_action: String.t() | false | nil
         }
 
   @typedoc "What the screen tells a plugin, and its component, about the document on screen."
@@ -140,12 +148,23 @@ defmodule MishkaDocumentWeb.AdminActions do
        when is_binary(id) and is_binary(label) and label != "" and is_atom(component) do
     icon = Map.get(action, :icon)
     assigns = Map.get(action, :assigns, %{})
+    agent_action = Map.get(action, :agent_action)
 
     with true <- Regex.match?(@id, id),
          true <- is_nil(icon) or (is_binary(icon) and String.starts_with?(icon, "hero-")),
          true <- is_map(assigns) and Enum.all?(Map.keys(assigns), &is_atom/1),
+         true <- is_nil(agent_action) or is_boolean(agent_action) or is_binary(agent_action),
          true <- live_component?(component) do
-      [%{id: id, label: label, icon: icon, component: component, assigns: assigns}]
+      [
+        %{
+          id: id,
+          label: label,
+          icon: icon,
+          component: component,
+          assigns: assigns,
+          agent_action: agent_action
+        }
+      ]
     else
       false -> []
     end
@@ -157,6 +176,21 @@ defmodule MishkaDocumentWeb.AdminActions do
     Code.ensure_loaded?(module) and function_exported?(module, :__live__, 0) and
       match?(%{kind: :component}, module.__live__())
   end
+
+  @doc """
+  The buttons of `actions` an agent cannot reach: those with no `:agent_action`, or naming a tool
+  no running plugin serves (`MishkaCmsCore.Agent.Actions.lookup/1`). A button marked `false`
+  changes nothing and is never listed.
+  """
+  @spec unreachable([action()]) :: [action()]
+  def unreachable(actions), do: Enum.reject(actions, &reachable?/1)
+
+  defp reachable?(%{agent_action: false}), do: true
+
+  defp reachable?(%{agent_action: name}) when is_binary(name),
+    do: not is_nil(Actions.lookup(name))
+
+  defp reachable?(_undeclared), do: false
 
   @doc "The id the screen renders `action`'s component under, and sends its updates to."
   @spec component_id(action()) :: String.t()

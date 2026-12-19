@@ -2174,6 +2174,27 @@ defmodule MishkaDocument.Section do
       change {MishkaDocument.Resources.Changes.SetEventMetadata,
               resource_type: :section, for_action: :destroy}
     end
+
+    action :regenerate_share_card, :map do
+      description "Draws the share card of this page again over its old picture, in the background (tenant users). A page readers cannot open shows no card and is refused"
+
+      argument :section_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
+
+      run {MishkaDocument.Resources.Actions.RegenerateShareCard, record: :section_id}
+    end
+
+    action :master_regenerate_share_card, :map do
+      description "Draws the share card of this page again over its old picture, in the background (master users)"
+
+      argument :section_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      run {MishkaDocument.Resources.Actions.RegenerateShareCard,
+           record: :section_id, master: true}
+    end
   end
 
   # Authorization policies for section access

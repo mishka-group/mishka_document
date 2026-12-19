@@ -1476,6 +1476,27 @@ defmodule MishkaDocument.Workspace do
 
       run MishkaDocument.Resources.Actions.Stats
     end
+
+    action :regenerate_share_card, :map do
+      description "Draws the share card of this document again over its old picture, in the background (tenant users). A document readers cannot open shows no card and is refused"
+
+      argument :workspace_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
+
+      run {MishkaDocument.Resources.Actions.RegenerateShareCard, record: :workspace_id}
+    end
+
+    action :master_regenerate_share_card, :map do
+      description "Draws the share card of this document again over its old picture, in the background (master users)"
+
+      argument :workspace_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      run {MishkaDocument.Resources.Actions.RegenerateShareCard,
+           record: :workspace_id, master: true}
+    end
   end
 
   # Authorization policies for workspace access
