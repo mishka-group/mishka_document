@@ -26,11 +26,11 @@ defmodule MishkaDocument.Plugins.HubToolsTest do
 
   @nobody %{shared: %{hub: %{open: true, client_id: nil, read_only: true, approved: false}}}
 
-  defp as_nobody(tool, site, named \\ []) do
+  defp as_nobody(tool, site, named, args \\ %{}) do
     tool.resource
     |> Ash.Query.new()
     |> Ash.Query.select(tool.open_fields)
-    |> Ash.Query.for_read(tool.action, %{},
+    |> Ash.Query.for_read(tool.action, args,
       actor: nil,
       tenant: site.id,
       authorize?: true,
@@ -39,8 +39,8 @@ defmodule MishkaDocument.Plugins.HubToolsTest do
     |> Ash.Query.do_filter(named)
   end
 
-  defp list(name, site) do
-    case Ash.read!(as_nobody(tool!(name), site), page: [limit: 20, offset: 0]) do
+  defp list(name, site, args \\ %{}) do
+    case Ash.read!(as_nobody(tool!(name), site, [], args), page: [limit: 20, offset: 0]) do
       %{results: rows} -> rows
       rows -> rows
     end
@@ -92,6 +92,13 @@ defmodule MishkaDocument.Plugins.HubToolsTest do
 
         public_args = for %{public?: true, name: name} <- action.arguments, do: name
         assert tool.open_args -- public_args == [], tool.name
+      end
+    end
+
+    test "the lists take a language a stranger may send, the reads of one record none" do
+      for tool <- HubTools.tools() do
+        expected = if String.ends_with?(tool.name, "public_list"), do: [:language], else: []
+        assert tool.open_args == expected, tool.name
       end
     end
 
@@ -169,6 +176,38 @@ defmodule MishkaDocument.Plugins.HubToolsTest do
       assert %Ash.NotLoaded{} = page.permissions
       assert %Ash.NotLoaded{} = page.content_review_status
       assert {page.id, page.title} == {pages.published.id, pages.published.title}
+    end
+  end
+
+  describe "a stranger picks the language of a list" do
+    setup do
+      %{site: create_site!(active: true)}
+    end
+
+    test "the documents of that language only, and every language with none given", %{site: site} do
+      en =
+        create_workspace!(site_id: site.id, skip_version: true, status: :active, language: "en")
+
+      de =
+        create_workspace!(site_id: site.id, skip_version: true, status: :active, language: "de")
+
+      assert ids(list("document:workspace:public_list", site, %{language: "de"})) == [de.id]
+      assert ids(list("document:workspace:public_list", site, %{language: "en"})) == [en.id]
+      assert ids(list("document:workspace:public_list", site)) == ids([en, de])
+      assert list("document:workspace:public_list", site, %{language: "fr"}) == []
+    end
+
+    test "the pages of that language only, and never an unpublished one", %{site: site} do
+      document = create_workspace!(site_id: site.id, skip_version: true, status: :active)
+      stable = version!(site, document, :stable)
+      en = page!(site, stable, language: "en")
+      de = page!(site, stable, language: "de")
+      draft = page!(site, version!(site, document, :draft), language: "de")
+
+      assert ids(list("document:section:public_list", site, %{language: "de"})) == [de.id]
+      assert ids(list("document:section:public_list", site, %{language: "en"})) == [en.id]
+      assert ids(list("document:section:public_list", site)) == ids([en, de])
+      refute draft.id in ids(list("document:section:public_list", site, %{language: "de"}))
     end
   end
 end

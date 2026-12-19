@@ -1244,7 +1244,16 @@ defmodule MishkaDocument.Workspace do
 
     read :public_list do
       description "Public endpoint to list all active workspaces (no authentication required)"
-      filter expr(status == :active)
+
+      argument :language, :string do
+        allow_nil? true
+        public? true
+        constraints trim?: true, max_length: 10
+
+        description "Only the records of this language (a language tag, e.g., en, de, pt-BR); every language when left out"
+      end
+
+      filter expr(status == :active and (is_nil(^arg(:language)) or language == ^arg(:language)))
 
       pagination offset?: true,
                  default_limit: 20,

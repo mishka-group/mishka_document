@@ -15,7 +15,7 @@ defmodule MishkaDocument.Plugins.HubTools do
         action: :public_list,
         open_to: :anyone,
         open_fields: [:title, :slug, :content],
-        open_args: []
+        open_args: [:language]
       }
 
   A declaration opens nothing by itself. A master opens a site, a site admin puts the tool into
@@ -26,9 +26,10 @@ defmodule MishkaDocument.Plugins.HubTools do
 
     * `open_fields` is an allow list: the answer holds only these and the record's id. A record's
       `permissions`, review states and `schema` are left out.
-    * `open_args` are the action's own arguments a stranger may send; these reads take none, so a
-      stranger sends only `limit` and `offset`, and for one record its `slug` (a document) or
-      its `id` (a page, whose slug is unique only under its parent).
+    * `open_args` are the action's own arguments a stranger may send; a list takes an optional
+      `language` (a language tag such as `de`; every language when left out), a read of one
+      record takes none, so a stranger sends its `slug` (a document) or its `id` (a page, whose
+      slug is unique only under its parent). Both lists also take `limit` and `offset`.
 
   `tools/0` is what it declares; `MishkaDocument.Plugins.HubToolsTest` checks each one against
   its resource, the way the hub does before it offers a tool.
@@ -60,12 +61,14 @@ defmodule MishkaDocument.Plugins.HubTools do
   def tools do
     [
       tool("document:workspace:public_list", Workspace, :public_list, @workspace_fields, [],
+        open_args: [:language],
         summary: "The site's documents"
       ),
       tool("document:workspace:public_get", Workspace, :public_get, @workspace_fields, [:slug],
         summary: "One document, by its slug"
       ),
       tool("document:section:public_list", Section, :public_list, @section_fields, [],
+        open_args: [:language],
         summary: "The published pages of the site's documents, 20 at a time"
       ),
       tool("document:section:public_get", Section, :public_get, @section_fields, [:id],
@@ -83,7 +86,7 @@ defmodule MishkaDocument.Plugins.HubTools do
       default: :alone,
       open_to: :anyone,
       open_fields: fields,
-      open_args: [],
+      open_args: Keyword.get(opts, :open_args, []),
       get_by: get_by,
       summary: Keyword.fetch!(opts, :summary)
     }

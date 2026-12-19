@@ -1938,8 +1938,21 @@ defmodule MishkaDocument.Section do
 
     read :public_list do
       description "Public endpoint to list approved sections (no authentication required)"
+
+      argument :language, :string do
+        allow_nil? true
+        public? true
+        constraints trim?: true, max_length: 10
+
+        description "Only the records of this language (a language tag, e.g., en, de, pt-BR); every language when left out"
+      end
+
       prepare MishkaCmsCore.Runtime.Resources.Preparations.PluginQueryHook
-      filter expr(content_review_status == :approved and technical_review_status == :approved)
+
+      filter expr(
+               content_review_status == :approved and technical_review_status == :approved and
+                 (is_nil(^arg(:language)) or language == ^arg(:language))
+             )
 
       pagination offset?: true,
                  default_limit: 20,
