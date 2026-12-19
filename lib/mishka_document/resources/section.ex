@@ -1434,7 +1434,7 @@ defmodule MishkaDocument.Section do
     field :permissions, {:array, :string},
       derives: "sanitize(each=[trim, downcase], reject_empty, uniq) validate(list)"
 
-    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=10])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
     field :section_lineage_id, :uuid, derives: "validate(optional=[uuid])"

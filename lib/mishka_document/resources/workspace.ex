@@ -1037,7 +1037,7 @@ defmodule MishkaDocument.Workspace do
     field :featured, :boolean, derives: "validate(boolean)"
     field :display_order, :integer, derives: "validate(optional=[integer, min_len=0])"
 
-    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=10])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end

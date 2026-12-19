@@ -1134,10 +1134,10 @@ defmodule MishkaDocument.SectionDraft do
       derives: "validate(optional=[atom, enum=Atom[major::minor::patch::prerelease::none]])"
 
     field :content_review_status, :atom,
-      derives: "validate(atom, enum=Atom[pending::approved::rejected::needs_revision::archived])"
+      derives: "validate(atom, enum=Atom[pending::approved::rejected::needs_revision])"
 
     field :technical_review_status, :atom,
-      derives: "validate(atom, enum=Atom[pending::approved::rejected::needs_revision::archived])"
+      derives: "validate(atom, enum=Atom[pending::approved::rejected::needs_revision])"
 
     field :applied_at, :utc_datetime, derives: "validate(optional=[utc_datetime, past_datetime])"
     field :schema, {:array, :map}, derives: "validate(list)"
@@ -1146,7 +1146,7 @@ defmodule MishkaDocument.SectionDraft do
     field :permissions, {:array, :string},
       derives: "sanitize(each=[trim, downcase], reject_empty, uniq) validate(list)"
 
-    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=10])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end

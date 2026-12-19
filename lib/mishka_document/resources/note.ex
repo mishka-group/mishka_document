@@ -973,7 +973,7 @@ defmodule MishkaDocument.Note do
     attribute :title, :string do
       allow_nil? false
       public? true
-      constraints min_length: 1, max_length: 1000, trim?: true
+      constraints min_length: 1, max_length: 500, trim?: true
       description "Title of the note"
     end
 
