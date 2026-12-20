@@ -42,6 +42,9 @@ defmodule MishkaDocument.Plugins.AgentActions do
         `remove_section`, and a page tag's `assign` and `destroy`: tags are listed and shown on
         the pages readers read.
 
+  A document's and a page's `regenerate_share_card` draws its share card again in the background, as
+  the Regenerate button of its Share image field does; it changes no row and carries no rule.
+
   Everything else carries no rule and takes the reader's default for its kind of change: reads,
   drafts, issues and their comments, archiving and bringing back what readers do not see (a draft,
   an issue, a comment; a page or a note comes back waiting for review), a version's `clone` (a new

@@ -181,7 +181,11 @@ defmodule MishkaDocument.NoteDraft do
       :section,
       :section_draft,
       :source_note,
-      :created_by_user
+      :created_by_user,
+      :master_workspace_version,
+      :master_section,
+      :master_section_draft,
+      :master_source_note
     ]
 
     paginated_includes []
@@ -1007,10 +1011,10 @@ defmodule MishkaDocument.NoteDraft do
       derives: "validate(optional=[atom, enum=Atom[major::minor::patch::prerelease::none]])"
 
     field :content_review_status, :atom,
-      derives: "validate(atom, enum=Atom[pending::approved::rejected::needs_revision::archived])"
+      derives: "validate(atom, enum=Atom[pending::approved::rejected::needs_revision])"
 
     field :technical_review_status, :atom,
-      derives: "validate(atom, enum=Atom[pending::approved::rejected::needs_revision::archived])"
+      derives: "validate(atom, enum=Atom[pending::approved::rejected::needs_revision])"
 
     field :applied_at, :utc_datetime, derives: "validate(optional=[utc_datetime, past_datetime])"
     field :schema, {:array, :map}, derives: "validate(list)"
@@ -1655,7 +1659,7 @@ defmodule MishkaDocument.NoteDraft do
     attribute :title, :string do
       allow_nil? false
       public? true
-      constraints min_length: 1, max_length: 1000, trim?: true
+      constraints min_length: 1, max_length: 500, trim?: true
       description "Title of the note draft"
     end
 

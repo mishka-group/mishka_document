@@ -98,7 +98,9 @@ defmodule MishkaDocument.WorkspaceVersion do
 
     includes [
       :workspace,
+      :master_workspace,
       :source_version,
+      :master_source_version,
       :lineage_as_new,
       :lineage_as_source,
       :sections,

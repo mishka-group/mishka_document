@@ -186,6 +186,7 @@ defmodule MishkaDocument.Section do
     includes [
       :workspace_version,
       :parent_section,
+      :master_parent_section,
       :child_sections,
       :language_variants,
       :notes,
@@ -1433,7 +1434,7 @@ defmodule MishkaDocument.Section do
     field :permissions, {:array, :string},
       derives: "sanitize(each=[trim, downcase], reject_empty, uniq) validate(list)"
 
-    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=10])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
     field :section_lineage_id, :uuid, derives: "validate(optional=[uuid])"
@@ -1996,6 +1997,28 @@ defmodule MishkaDocument.Section do
       prepare {MishkaDocument.Resources.Preparations.OpenToActor, kind: :section}
     end
 
+    read :public_list_shown do
+      description """
+      Approved pages of the version each document shows a reader who names no version: the one
+      marked latest among the published ones, else the newest published (`Workspace`'s
+      `current_version_id`). A draft version, and every published version but that one, has no
+      page here, so each page a visitor lands on is listed once.
+      """
+
+      filter expr(
+               content_review_status == :approved and technical_review_status == :approved and
+                 workspace_version_id == workspace_version.workspace.current_version_id
+             )
+
+      pagination offset?: true,
+                 default_limit: 20,
+                 max_page_size: 100,
+                 countable: true,
+                 required?: false
+
+      prepare {MishkaDocument.Resources.Preparations.OpenToActor, kind: :section}
+    end
+
     read :read_any do
       multitenancy :bypass
       description "Reads all sections bypassing tenant filtering (for master relationships)"
@@ -2173,6 +2196,27 @@ defmodule MishkaDocument.Section do
       change {MishkaDocument.Resources.Changes.SetEventMetadata,
               resource_type: :section, for_action: :destroy}
     end
+
+    action :regenerate_share_card, :map do
+      description "Draws the share card of this page again over its old picture, in the background (tenant users). A page readers cannot open shows no card and is refused"
+
+      argument :section_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
+
+      run {MishkaDocument.Resources.Actions.RegenerateShareCard, record: :section_id}
+    end
+
+    action :master_regenerate_share_card, :map do
+      description "Draws the share card of this page again over its old picture, in the background (master users)"
+
+      argument :section_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      run {MishkaDocument.Resources.Actions.RegenerateShareCard,
+           record: :section_id, master: true}
+    end
   end
 
   # Authorization policies for section access
@@ -2187,6 +2231,10 @@ defmodule MishkaDocument.Section do
     end
 
     bypass action(:public_list_at_workspace_version) do
+      authorize_if always()
+    end
+
+    bypass action(:public_list_shown) do
       authorize_if always()
     end
 

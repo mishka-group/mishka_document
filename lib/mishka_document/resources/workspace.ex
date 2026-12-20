@@ -1037,7 +1037,7 @@ defmodule MishkaDocument.Workspace do
     field :featured, :boolean, derives: "validate(boolean)"
     field :display_order, :integer, derives: "validate(optional=[integer, min_len=0])"
 
-    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=20])"
+    field :language, :string, derives: "sanitize(trim) validate(optional=[string, max_len=10])"
 
     field :language_group_id, :uuid, derives: "validate(optional=[uuid])"
   end
@@ -1475,6 +1475,27 @@ defmodule MishkaDocument.Workspace do
       validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
 
       run MishkaDocument.Resources.Actions.Stats
+    end
+
+    action :regenerate_share_card, :map do
+      description "Draws the share card of this document again over its old picture, in the background (tenant users). A document readers cannot open shows no card and is refused"
+
+      argument :workspace_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: false}
+
+      run {MishkaDocument.Resources.Actions.RegenerateShareCard, record: :workspace_id}
+    end
+
+    action :master_regenerate_share_card, :map do
+      description "Draws the share card of this document again over its old picture, in the background (master users)"
+
+      argument :workspace_id, :uuid, allow_nil?: false
+
+      validate {MishkaCmsCore.Runtime.Resources.Validations.TenantContext, require_master: true}
+
+      run {MishkaDocument.Resources.Actions.RegenerateShareCard,
+           record: :workspace_id, master: true}
     end
   end
 
