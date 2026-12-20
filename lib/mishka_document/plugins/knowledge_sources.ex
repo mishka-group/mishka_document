@@ -13,13 +13,16 @@ defmodule MishkaDocument.Plugins.KnowledgeSources do
   What a reader finds is what a visitor of the site's pages reads, by the documentation's own
   rules:
 
-    * the pages are indexed through `:public_list` read by the system, so a page whose content or
-      technical review is not approved is never indexed, and a page that leaves that read leaves
-      search;
-    * each candidate is read again through `:public_list` as the reader before it is answered, so
-      `MishkaDocument.Resources.Preparations.OpenToActor` keeps out a page of a version or a
-      document that is not published, a locked page or document, a page its site's page keeps
-      closed, and another site's page;
+    * the pages are indexed through `:public_list_shown` read by the system: only the pages of the
+      version each document shows a reader (the one marked latest among the published ones, else
+      the newest published), so a page of a draft version or of an older one is never indexed, a
+      page is found once, and a page whose content or technical review is not approved is left out
+      too; a page that leaves that read, as when another version becomes the shown one, leaves
+      search at the next sweep;
+    * each candidate is read again through `:public_list_shown` as the reader before it is
+      answered, so `MishkaDocument.Resources.Preparations.OpenToActor` keeps out a page of a
+      version or a document that is not published, a locked page or document, a page its site's
+      page keeps closed, and another site's page;
     * `reach: {:locks, :effective_permissions}` tags a page with the lock it opens with (its own,
       else the nearest page above it, else its document's), so a reader who may not open it is
       filtered out before ranking.
@@ -50,7 +53,7 @@ defmodule MishkaDocument.Plugins.KnowledgeSources do
       summary: "The published pages of the documentation, searched where they are.",
       mode: :linked,
       resource: Section,
-      read: :public_list,
+      read: :public_list_shown,
       title: :title,
       text: [:content],
       format: :html,

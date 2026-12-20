@@ -1997,6 +1997,28 @@ defmodule MishkaDocument.Section do
       prepare {MishkaDocument.Resources.Preparations.OpenToActor, kind: :section}
     end
 
+    read :public_list_shown do
+      description """
+      Approved pages of the version each document shows a reader who names no version: the one
+      marked latest among the published ones, else the newest published (`Workspace`'s
+      `current_version_id`). A draft version, and every published version but that one, has no
+      page here, so each page a visitor lands on is listed once.
+      """
+
+      filter expr(
+               content_review_status == :approved and technical_review_status == :approved and
+                 workspace_version_id == workspace_version.workspace.current_version_id
+             )
+
+      pagination offset?: true,
+                 default_limit: 20,
+                 max_page_size: 100,
+                 countable: true,
+                 required?: false
+
+      prepare {MishkaDocument.Resources.Preparations.OpenToActor, kind: :section}
+    end
+
     read :read_any do
       multitenancy :bypass
       description "Reads all sections bypassing tenant filtering (for master relationships)"
@@ -2209,6 +2231,10 @@ defmodule MishkaDocument.Section do
     end
 
     bypass action(:public_list_at_workspace_version) do
+      authorize_if always()
+    end
+
+    bypass action(:public_list_shown) do
       authorize_if always()
     end
 

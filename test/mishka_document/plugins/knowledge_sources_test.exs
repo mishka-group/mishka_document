@@ -28,13 +28,15 @@ defmodule MishkaDocument.Plugins.KnowledgeSourcesTest do
 
   @source KnowledgeSources.source()
 
-  defp version!(site, document, status),
+  defp version!(site, document, status, attrs \\ []),
     do:
       create_workspace_version!(
-        site_id: site.id,
-        workspace_id: document.id,
-        status: status,
-        published_at: ~U[2026-03-01 00:00:00Z]
+        [
+          site_id: site.id,
+          workspace_id: document.id,
+          status: status,
+          published_at: ~U[2026-03-01 00:00:00Z]
+        ] ++ attrs
       )
 
   defp page!(site, version, attrs \\ []),
@@ -48,6 +50,14 @@ defmodule MishkaDocument.Plugins.KnowledgeSourcesTest do
           technical_review_status: :approved
         ] ++ attrs
       )
+
+  # Every page Knowledge indexes on `site`: the system's read, as its sweep reads it.
+  defp swept(site),
+    do:
+      Section
+      |> Ash.Query.for_read(@source.read, %{}, tenant: site.id, authorize?: false)
+      |> Ash.read!(page: false)
+      |> ids()
 
   # Knowledge's read to index: the system's, one record by its id.
   defp indexed(site, page) do
@@ -122,9 +132,11 @@ defmodule MishkaDocument.Plugins.KnowledgeSourcesTest do
       %{site: site, public: public, stable: stable, pages: pages}
     end
 
-    test "a page whose review is not approved is never indexed", %{site: site, pages: pages} do
+    test "a page whose review is not approved, or of a draft version, is never indexed",
+         %{site: site, pages: pages} do
       assert indexed(site, pages.published).id == pages.published.id
       assert indexed(site, pages.unreviewed) == nil
+      assert indexed(site, pages.draft_version) == nil
       assert indexed(site, pages.elsewhere) == nil
     end
 
@@ -164,6 +176,58 @@ defmodule MishkaDocument.Plugins.KnowledgeSourcesTest do
 
       assert KnowledgeSources.url(indexed(site, parent), site.id) =~
                ~r"^(/en)?/docs/#{public.slug}/guides$"
+    end
+  end
+
+  describe "the version a reader is shown" do
+    setup do
+      site = create_site!(active: true)
+      document = create_workspace!(site_id: site.id, skip_version: true, status: :active)
+      %{site: site, document: document}
+    end
+
+    test "only its pages are indexed, the newest published one by default", ctx do
+      %{site: site, document: document} = ctx
+      older = version!(site, document, :stable, published_at: ~U[2026-01-01 00:00:00Z])
+      newer = version!(site, document, :stable, published_at: ~U[2026-05-01 00:00:00Z])
+      _draft = version!(site, document, :draft, published_at: ~U[2026-09-01 00:00:00Z])
+      old_page = page!(site, older, slug: "install")
+      new_page = page!(site, newer, slug: "install")
+
+      assert swept(site) == ids([new_page])
+      assert indexed(site, old_page) == nil
+    end
+
+    test "the one marked latest wins over a newer one, and a draft marked latest never does",
+         ctx do
+      %{site: site, document: document} = ctx
+      latest = version!(site, document, :stable, published_at: ~U[2026-01-01 00:00:00Z])
+      newer = version!(site, document, :stable, published_at: ~U[2026-05-01 00:00:00Z])
+      latest_page = page!(site, latest)
+      _newer_page = page!(site, newer)
+
+      latest
+      |> Ash.Changeset.for_update(:mark_as_latest, %{}, tenant: site.id, authorize?: false)
+      |> Ash.update!()
+
+      assert swept(site) == ids([latest_page])
+
+      other = create_workspace!(site_id: site.id, skip_version: true, status: :active)
+      stable = version!(site, other, :stable)
+      draft = version!(site, other, :draft, is_latest_for_version: true)
+      stable_page = page!(site, stable)
+      _draft_page = page!(site, draft)
+
+      assert swept(site) == ids([latest_page, stable_page])
+    end
+
+    test "a page found as the reader is one of the shown version", ctx do
+      %{site: site, document: document} = ctx
+      older = version!(site, document, :stable, published_at: ~U[2026-01-01 00:00:00Z])
+      newer = version!(site, document, :stable, published_at: ~U[2026-05-01 00:00:00Z])
+      pages = [page!(site, older), page!(site, newer)]
+
+      assert readable(site, nil, pages) == ids([List.last(pages)])
     end
   end
 end
