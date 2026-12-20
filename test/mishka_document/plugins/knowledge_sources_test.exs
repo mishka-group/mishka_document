@@ -90,6 +90,7 @@ defmodule MishkaDocument.Plugins.KnowledgeSourcesTest do
         do: assert(Ash.Resource.Info.attribute(Section, name), "no attribute #{name}")
 
     assert {KnowledgeSources, :url, []} = @source.url
+    assert @source.full_sweep_hours == 1
   end
 
   test "is what the plugin adds to the event, after what was there" do

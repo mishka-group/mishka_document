@@ -18,7 +18,8 @@ defmodule MishkaDocument.Plugins.KnowledgeSources do
       the newest published), so a page of a draft version or of an older one is never indexed, a
       page is found once, and a page whose content or technical review is not approved is left out
       too; a page that leaves that read, as when another version becomes the shown one, leaves
-      search at the next sweep;
+      search at the next read of every page, which runs every hour (`full_sweep_hours: 1`), as a
+      version's write touches no page;
     * each candidate is read again through `:public_list_shown` as the reader before it is
       answered, so `MishkaDocument.Resources.Preparations.OpenToActor` keeps out a page of a
       version or a document that is not published, a locked page or document, a page its site's
@@ -58,7 +59,8 @@ defmodule MishkaDocument.Plugins.KnowledgeSources do
       text: [:content],
       format: :html,
       url: {__MODULE__, :url, []},
-      reach: {:locks, :effective_permissions}
+      reach: {:locks, :effective_permissions},
+      full_sweep_hours: 1
     }
   end
 
