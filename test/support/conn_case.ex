@@ -98,7 +98,7 @@ defmodule MishkaDocument.ConnCase do
   matching `selector` reads `text` (a string it contains, or a regex), its bidi isolates and runs
   of white space taken out (`MishkaCmsCore.Test.Text.unmarked/1`).
   """
-  @spec has_text?(Phoenix.LiveViewTest.View.t(), String.t(), String.t() | Regex.t()) :: boolean()
+  @spec has_text?(%Phoenix.LiveViewTest.View{}, String.t(), String.t() | Regex.t()) :: boolean()
   def has_text?(view, selector, text) do
     view
     |> Phoenix.LiveViewTest.render()
@@ -111,7 +111,7 @@ defmodule MishkaDocument.ConnCase do
   The `attribute` of the first element matching `selector`, without its bidi isolates: what a
   `data-confirm` asks, read as words. `nil` when no element matches or it has no such attribute.
   """
-  @spec attribute_text(Phoenix.LiveViewTest.View.t(), String.t(), String.t()) :: String.t() | nil
+  @spec attribute_text(%Phoenix.LiveViewTest.View{}, String.t(), String.t()) :: String.t() | nil
   def attribute_text(view, selector, attribute) do
     view
     |> Phoenix.LiveViewTest.render()
