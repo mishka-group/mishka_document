@@ -7,7 +7,7 @@
 - A note's title is at most 500 letters in Ash as in guarded_struct (Ash said 1000), a section's, draft's and workspace's language at most 10 (guarded_struct said 20), and a draft's review statuses no longer list archived, which its Ash attribute never takes; a test fails when a guarded_struct field and its Ash attribute differ in length, choices or being required
 - Note, NoteDraft, Section, SectionDraft and WorkspaceVersion list the `master_` twin of each plain relationship in their `json_api` includes, so a master's agent includes them through the master routes; the twins keep their no-site filter, so a site admin gets nothing through them
 - The documentation's pages source declares `full_sweep_hours: 1`, so a page that leaves `:public_list_shown` when another version becomes the shown one leaves search within the hour
-- Every dependency is on its newest Hex release (earmark_parser 1.4.49 in `mix.lock`; every requirement in `mix.exs` names the newest minor)
+- Every dependency is on its newest Hex release (earmark_parser 1.4.49 in `mix.lock`; every requirement in `mix.exs` names the newest minor); bcrypt_elixir stays on 3.3 with no override, as ash_authentication 4.15 asks for `~> 3.0` and Hex publishes no package that overrides a dependency
 
 # Changelog for MishkaDocument 0.0.6
 

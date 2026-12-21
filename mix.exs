@@ -99,8 +99,8 @@ defmodule MishkaDocument.MixProject do
       mishka_dep(:mishka_installer, "~> 0.1.19"),
       mishka_dep(:mishka_slug, "~> 0.0.5"),
       {:igniter, "~> 0.9", only: [:dev, :test]},
-      # TODO: drop override after ash_authentication allows bcrypt_elixir ~> 4.0
-      {:bcrypt_elixir, "~> 4.0", override: true},
+      # TODO: raise to ~> 4.0 after ash_authentication allows bcrypt_elixir ~> 4.0
+      {:bcrypt_elixir, "~> 3.3"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.20", only: [:dev, :test], runtime: false},
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
