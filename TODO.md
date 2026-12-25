@@ -1,0 +1,10 @@
+# Known gaps
+
+A gap (something that cannot be done yet, or a proposed decision the code does not follow) has a line here. Delete the
+line and every mention of the gap in the commit that fixes it.
+
+- [ ] The shared checks of my-ai-project-setup (its own Credo checks, Credence, the policy check, the usage-rules links, recon and erlfmt as dependencies) are not here yet; then docs/guardrails.md gets their rows.
+- [ ] A `before_` event does not refuse when its plugin raises or cannot run (hard rule 26): the core's `PluginBeforeHook` does that only for `event: :save`. It concerns `document:section:before_create`.
+- [ ] No step emits telemetry of its own yet (hard rule 20): a clone of a version and the making of a page's source are the first ones worth watching.
+- [ ] Two forms are written by hand (hard rule 6): `lib/mishka_document_web/live/admin/dashboard/workspace_version/index.html.heex` and `lib/mishka_document_web/templates/document_card.ex`.
+- [ ] One `defstruct` stands outside guarded_struct (hard rule 13): `lib/mishka_document/page_source.ex`.
