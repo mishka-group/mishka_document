@@ -3,7 +3,14 @@
 # SPDX-License-Identifier: Apache-2.0
 
 defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
-  @moduledoc false
+  @moduledoc """
+  The Sections page of one version of a document: the table of its pages, the page and note forms,
+  and their version histories.
+
+  `?section=<id>` in the address opens that page in its form and `?note=<id>` that note, once: a
+  filter or a page of the table keeps the form as it is. One the person may not read, or one that
+  is gone, opens nothing and says so.
+  """
   use MishkaCmsCore.ExtensionLiveView
 
   on_mount MishkaCmsCore.Accounts.AdminSite
@@ -89,6 +96,8 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
       |> assign(:selected_version_id, workspace_version_id)
       |> assign(:front_page, nil)
       |> assign(:url_state, nil)
+      |> assign(:linked, nil)
+      |> assign(:to_open, nil)
       |> assign(:show_note_form, false)
       |> assign(:editing_note_id, nil)
       |> assign(:note_section_id, nil)
@@ -144,8 +153,62 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
         socket
       end
 
-    {:noreply, assign(socket, :url_state, url_state)}
+    {:noreply, socket |> assign(:url_state, url_state) |> open_linked(params)}
   end
+
+  defp open_linked(socket, %{"section" => id}) when is_binary(id),
+    do: open_linked(socket, {:section, id})
+
+  defp open_linked(socket, %{"note" => id}) when is_binary(id),
+    do: open_linked(socket, {:note, id})
+
+  defp open_linked(%{assigns: %{linked: before}} = socket, {kind, id} = asked)
+       when before not in [asked, {:missing, kind}] do
+    case connected?(socket) && read_one(@versions[kind][:resource], socket, id) do
+      false -> socket
+      {:ok, %_{} = record} -> socket |> assign(linked: asked, to_open: record) |> open_waiting()
+      _none -> socket |> assign(:linked, {:missing, kind}) |> put_flash(:error, not_found(kind))
+    end
+  end
+
+  # The table puts its own address in place of the link's, and a patch clears the flash: what was
+  # said about a record that is not there is said once more with it.
+  defp open_linked(%{assigns: %{linked: {:missing, kind}}} = socket, %{}),
+    do: socket |> assign(:linked, nil) |> put_flash(:error, not_found(kind))
+
+  defp open_linked(socket, _none), do: socket
+
+  # The forms take the workspace as a default, and a default that changes starts a form over: the
+  # link's record is opened once the workspace is in.
+  defp open_waiting(%{assigns: %{to_open: %_{} = record, workspace: %_{}}} = socket),
+    do: socket |> assign(:to_open, nil) |> open_form(record)
+
+  defp open_waiting(socket), do: socket
+
+  defp open_form(socket, %MishkaDocument.Section{id: id}) do
+    send_update(MishkaGervaz.Form.Web.Live,
+      id: MishkaGervaz.Resource.Info.Form.component_id(MishkaDocument.Section),
+      record_id: id
+    )
+
+    VersionsModal.open_modal(socket, "section-form-modal")
+  end
+
+  defp open_form(socket, %MishkaDocument.Note{} = note) do
+    socket
+    |> assign(:show_note_form, true)
+    |> assign(:editing_note_id, note.id)
+    |> assign(:note_section_id, note.section_id)
+  end
+
+  defp not_found(kind),
+    do: Gettext.gettext(MishkaCmsCore.Gettext, @versions[kind][:not_found])
+
+  defp read_one(resource, %{assigns: %{current_user: %User{site_id: nil} = user}}, id),
+    do: Ash.get(resource, id, action: :master_get, actor: user, not_found_error?: false)
+
+  defp read_one(resource, %{assigns: %{current_user: %User{site_id: site_id} = user}}, id),
+    do: Ash.get(resource, id, tenant: site_id, actor: user, not_found_error?: false)
 
   # One modal shows the history of a page or of one of its notes, whichever was asked for last.
   defp show_versions(socket, kind, record_id) do
@@ -197,16 +260,9 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
 
   @impl true
   def handle_event("edit_note", %{"id" => id}, socket) do
-    case get_note(socket.assigns.current_user, id) do
-      {:ok, note} when not is_nil(note) ->
-        {:noreply,
-         socket
-         |> assign(:show_note_form, true)
-         |> assign(:editing_note_id, note.id)
-         |> assign(:note_section_id, note.section_id)}
-
-      _ ->
-        {:noreply, put_flash(socket, :error, gettext("Note not found"))}
+    case read_one(MishkaDocument.Note, socket, id) do
+      {:ok, %MishkaDocument.Note{} = note} -> {:noreply, open_form(socket, note)}
+      _none -> {:noreply, put_flash(socket, :error, not_found(:note))}
     end
   end
 
@@ -602,7 +658,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
           socket
         end
 
-      {:noreply, socket}
+      {:noreply, open_waiting(socket)}
     end
   end
 
@@ -1168,17 +1224,6 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
     [event | Enum.reject(events, &(&1.id == event.id))]
     |> Enum.sort_by(& &1.occurred_at, {:desc, DateTime})
     |> Enum.take(limit)
-  end
-
-  defp get_note(%User{site_id: nil} = user, id) do
-    Ash.get(MishkaDocument.Note, id, action: :master_get, actor: user)
-  end
-
-  defp get_note(%User{site_id: site_id} = user, id) when is_binary(site_id) do
-    MishkaDocument.Note
-    |> Ash.Query.for_read(:read, %{}, tenant: site_id, actor: user)
-    |> Ash.Query.filter(id: id)
-    |> Ash.read_one(tenant: site_id, actor: user)
   end
 
   # A PAGE OF THE WORKSPACE'S VERSIONS for the version picker, newest first, whose number or name
