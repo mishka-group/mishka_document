@@ -1,6 +1,7 @@
 # Changelog for MishkaDocument 0.0.8
 
 - The Sections page has an address for one page and one note: `?section=<id>` and `?note=<id>` after `/admin/dashboard/document/sections/<version>` open it in its form. "Open the record" on an agent receipt about a page or a note leads there, through Mishka Automation's `automation:receipt:links` event (`MishkaDocument.Plugins.ReceiptLinks`), which finds the version the record belongs to; the documentation does not depend on Automation
+- Every dependency is on its newest Hex release (plug 1.21.0, which keeps uploaded files from other local users, CVE-2026-155471; localize 1.16.1, sourceror 1.13.2, swoosh 1.32.0)
 
 # Changelog for MishkaDocument 0.0.7
 
