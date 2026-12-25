@@ -1,3 +1,7 @@
+# Changelog for MishkaDocument 0.0.8
+
+- The Sections page has an address for one page and one note: `?section=<id>` and `?note=<id>` after `/admin/dashboard/document/sections/<version>` open it in its form. "Open the record" on an agent receipt about a page or a note leads there, through Mishka Automation's `automation:receipt:links` event (`MishkaDocument.Plugins.ReceiptLinks`), which finds the version the record belongs to; the documentation does not depend on Automation
+
 # Changelog for MishkaDocument 0.0.7
 
 - A document and a page have a `regenerate_share_card` action (and its `master_` twin), the Regenerate button of their Share image field, so the hub draws their share card again over the old picture (`MishkaDocument.Resources.Actions.RegenerateShareCard`): it reads the record as the caller, queues a forced look and answers that it was queued; a record readers cannot open shows no card and is refused with a sentence

@@ -94,12 +94,14 @@ defmodule MishkaDocument.Application do
   # may call with no sign-in through the CMS hub (a `hub:tools` plugin,
   # `MishkaDocument.Plugins.HubTools`), and the published pages as a source Mishka Automation's
   # Knowledge searches where they are (a `knowledge:sources` plugin,
-  # `MishkaDocument.Plugins.KnowledgeSources`).
+  # `MishkaDocument.Plugins.KnowledgeSources`), and the page a section or a note opens on from its
+  # receipt (an `automation:receipt:links` plugin, `MishkaDocument.Plugins.ReceiptLinks`).
   @agent_plugins [
     MishkaDocument.Plugins.AgentOperations,
     MishkaDocument.Plugins.AgentActions,
     MishkaDocument.Plugins.HubTools,
-    MishkaDocument.Plugins.KnowledgeSources
+    MishkaDocument.Plugins.KnowledgeSources,
+    MishkaDocument.Plugins.ReceiptLinks
   ]
 
   @doc """
