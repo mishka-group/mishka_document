@@ -838,7 +838,6 @@ defmodule MishkaDocument.Section do
           end
 
           visible :active
-          restricted true
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Archive") end
@@ -849,7 +848,6 @@ defmodule MishkaDocument.Section do
 
         action :unarchive do
           type :unarchive
-          restricted true
 
           confirm fn record ->
             dgettext("mishka_gervaz", "Restore the section “{$title}”?",
@@ -878,7 +876,6 @@ defmodule MishkaDocument.Section do
           end
 
           visible :archived
-          restricted true
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Delete permanently") end
