@@ -187,6 +187,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentCard do
       |> assign(:name, "select_all_document_card")
       |> assign(:value, "all")
       |> assign(:checked, assigns.state.select_all?)
+      |> assign(:disabled, assigns.state.total_count == 0 and not assigns.state.select_all?)
       |> assign(:class, "gervaz-select-all-checkbox")
       |> assign(:label, dgettext("mishka_gervaz", "Select all"))
 

@@ -1,5 +1,7 @@
 # Changelog for MishkaDocument 0.0.8
 
+- A section's own row archives it, restores it and deletes it for good for a site admin too, after the question a document's and a tag's row ask; only a master had the buttons, a site admin had to pick the row and use the bulk bar
+- "Select all" over an empty list of documents is shut: there is no row to pick
 - The Sections page has an address for one page and one note: `?section=<id>` and `?note=<id>` after `/admin/dashboard/document/sections/<version>` open it in its form. "Open the record" on an agent receipt about a page or a note leads there, through Mishka Automation's `automation:receipt:links` event (`MishkaDocument.Plugins.ReceiptLinks`), which finds the version the record belongs to; the documentation does not depend on Automation
 - Every dependency is on its newest Hex release (plug 1.21.0, which keeps uploaded files from other local users, CVE-2026-155471; localize 1.16.1, sourceror 1.13.2, swoosh 1.32.0)
 - The box that asks before a record is archived, restored or deleted for good says which one, by what its row shows: a workspace and a tag by name, a section, an issue and a draft by title, a version by its number, a comment of an issue by its first words. A box for the rows picked says how many they are, in the question window the core's tables use, so a test that presses such a button answers it too. The button that archives says "Archive", with the box icon, on every table, and the one that deletes for good "Delete permanently"
