@@ -8,3 +8,4 @@ line and every mention of the gap in the commit that fixes it.
 - [ ] No step emits telemetry of its own yet (hard rule 20): a clone of a version and the making of a page's source are the first ones worth watching.
 - [ ] Two forms are written by hand (hard rule 6): `lib/mishka_document_web/live/admin/dashboard/workspace_version/index.html.heex` and `lib/mishka_document_web/templates/document_card.ex`.
 - [ ] One `defstruct` stands outside guarded_struct (hard rule 13): `lib/mishka_document/page_source.ex`.
+- [ ] The event log counts a day in UTC, not in the site's time zone (`MishkaDocument.Resources.Helpers.DayMarks`): the core's `MishkaCmsCore.Runtime.TimeZones` has the day of a moment from core 0.0.11 on ([core#255](https://github.com/mishka-group/mishka_cms_core/issues/255)).
