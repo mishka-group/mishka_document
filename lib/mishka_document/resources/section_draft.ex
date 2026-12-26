@@ -47,6 +47,7 @@ defmodule MishkaDocument.SectionDraft do
   alias MishkaCmsCore.Runtime.Helpers
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaDocument.Resources.Helpers.Labels
+  alias MishkaDocument.Resources.Helpers.Question
   alias MishkaSlug.Change
 
   @admin_fields [
@@ -603,18 +604,27 @@ defmodule MishkaDocument.SectionDraft do
         action :delete do
           type :destroy
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Archive this section draft?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Archive the section draft “{$title}”?",
+              title: Question.short(record.title)
+            )
           end
 
           visible :active
+
+          ui do
+            label fn -> dgettext("mishka_gervaz", "Archive") end
+            icon "hero-archive-box"
+          end
         end
 
         action :unarchive do
           type :unarchive
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Restore this section draft?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Restore the section draft “{$title}”?",
+              title: Question.short(record.title)
+            )
           end
 
           visible :archived
@@ -623,8 +633,12 @@ defmodule MishkaDocument.SectionDraft do
         action :permanent_destroy do
           type :permanent_destroy
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Permanently delete? This cannot be undone.")
+          confirm fn record ->
+            dgettext(
+              "mishka_gervaz",
+              "Permanently delete the section draft “{$title}”? This cannot be undone.",
+              title: Question.short(record.title)
+            )
           end
 
           visible :archived
@@ -638,16 +652,61 @@ defmodule MishkaDocument.SectionDraft do
       bulk_actions do
         action :archive,
           type: :destroy,
-          confirm: dgettext_noop("mishka_gervaz", "Archive selected section drafts?")
+          confirm: [
+            title: fn
+              nil ->
+                dgettext("mishka_gervaz", "Archive selected section drafts?")
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Archive the selected section draft?}}\n* {{Archive {$count} selected section drafts?}}",
+                  count: count
+                )
+            end,
+            tone: :warn,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Archive") end
+          ]
 
         action :unarchive,
           type: :unarchive,
-          confirm: dgettext_noop("mishka_gervaz", "Restore selected?"),
+          confirm: [
+            title: fn
+              nil ->
+                dgettext("mishka_gervaz", "Restore selected section drafts?")
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Restore the selected section draft?}}\n* {{Restore {$count} selected section drafts?}}",
+                  count: count
+                )
+            end,
+            tone: :info,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Restore") end
+          ],
           visible: :archived
 
         action :permanent_destroy,
           type: :permanent_destroy,
-          confirm: dgettext_noop("mishka_gervaz", "Permanently delete?"),
+          confirm: [
+            title: fn
+              nil ->
+                dgettext(
+                  "mishka_gervaz",
+                  "Permanently delete selected section drafts? This cannot be undone."
+                )
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Permanently delete the selected section draft? This cannot be undone.}}\n* {{Permanently delete {$count} selected section drafts? This cannot be undone.}}",
+                  count: count
+                )
+            end,
+            tone: :danger,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Delete permanently") end
+          ],
           visible: :archived
       end
 

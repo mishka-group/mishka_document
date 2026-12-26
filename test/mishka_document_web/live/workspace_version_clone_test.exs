@@ -437,7 +437,7 @@ defmodule MishkaDocumentWeb.Test.WorkspaceVersionCloneTest do
                "deleting 0.0.9 also deletes 2 versions cloned from it — 0.0.10, 1.0.0 — with all their pages and notes"
 
       assert confirm_of(view, delete_button(grandchild)) ==
-               "Permanently delete this version? This cannot be undone."
+               "Permanently delete the version “#{grandchild.version_number}”? This cannot be undone."
     end
 
     test "deleting the source takes its clones off the list", %{

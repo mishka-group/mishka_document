@@ -307,8 +307,8 @@ SPDX-License-Identifier: Apache-2.0
                   phx-click="permanent_delete_issue"
                   phx-value-id={issue.id}
                   data-confirm={
-                    gettext(
-                      "Are you sure you want to PERMANENTLY delete this issue? This action cannot be undone!"
+                    gettext("Permanently delete the issue “{$title}”? This cannot be undone.",
+                      title: Question.short(issue.title)
                     )
                   }
                   class="rounded-md p-1.5 text-[#d5544b] transition-colors hover:bg-[#fbeceb]"

@@ -19,6 +19,7 @@ defmodule MishkaDocument.WorkspaceVersion do
   their parent workspace relationship.
   """
   alias MishkaCmsCore.Accounts.Checks.AccessPermissions
+  alias MishkaDocument.Resources.Helpers.Question
 
   use Ash.Resource,
     otp_app: :mishka_document,
@@ -381,11 +382,24 @@ defmodule MishkaDocument.WorkspaceVersion do
       bulk_actions do
         action :delete,
           type: :destroy,
-          confirm:
-            dgettext_noop(
-              "mishka_gervaz",
-              "Permanently delete selected versions? This cannot be undone."
-            )
+          confirm: [
+            title: fn
+              nil ->
+                dgettext(
+                  "mishka_gervaz",
+                  "Permanently delete selected versions? This cannot be undone."
+                )
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Permanently delete the selected version? This cannot be undone.}}\n* {{Permanently delete {$count} selected versions? This cannot be undone.}}",
+                  count: count
+                )
+            end,
+            tone: :danger,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Delete permanently") end
+          ]
       end
 
       realtime do
@@ -1381,8 +1395,13 @@ defmodule MishkaDocument.WorkspaceVersion do
     )
   end
 
-  def delete_confirm(_version),
-    do: dgettext("mishka_gervaz", "Permanently delete this version? This cannot be undone.")
+  def delete_confirm(version) do
+    dgettext(
+      "mishka_gervaz",
+      "Permanently delete the version “{$version}”? This cannot be undone.",
+      version: Question.short(version.version_number)
+    )
+  end
 
   @doc """
   What "Make independent" asks before it unties a version from the one it was cloned from.

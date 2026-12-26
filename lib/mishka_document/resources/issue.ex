@@ -30,6 +30,8 @@ defmodule MishkaDocument.Issue do
     notifiers: [Ash.Notifier.PubSub, MishkaCmsCore.Runtime.Resources.Notifiers.PluginHook],
     authorizers: [Ash.Policy.Authorizer]
 
+  alias MishkaDocument.Resources.Helpers.Question
+
   require Ash.Query
 
   use MishkaGervaz.Messages, backend: MishkaCmsCore.Gettext
@@ -304,19 +306,31 @@ defmodule MishkaDocument.Issue do
 
         action :delete do
           type :destroy
-          confirm fn _record -> dgettext("mishka_gervaz", "Archive this issue?") end
+
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Archive the issue “{$title}”?",
+              title: Question.short(record.title)
+            )
+          end
+
           visible :active
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Archive") end
-            icon "hero-trash"
+            icon "hero-archive-box"
             class @danger_action_class
           end
         end
 
         action :unarchive do
           type :unarchive
-          confirm fn _record -> dgettext("mishka_gervaz", "Restore this issue?") end
+
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Restore the issue “{$title}”?",
+              title: Question.short(record.title)
+            )
+          end
+
           visible :archived
 
           ui do
@@ -329,8 +343,12 @@ defmodule MishkaDocument.Issue do
         action :permanent_destroy do
           type :permanent_destroy
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Permanently delete? This cannot be undone.")
+          confirm fn record ->
+            dgettext(
+              "mishka_gervaz",
+              "Permanently delete the issue “{$title}”? This cannot be undone.",
+              title: Question.short(record.title)
+            )
           end
 
           visible :archived
@@ -350,16 +368,61 @@ defmodule MishkaDocument.Issue do
       bulk_actions do
         action :archive,
           type: :destroy,
-          confirm: dgettext_noop("mishka_gervaz", "Archive selected issues?")
+          confirm: [
+            title: fn
+              nil ->
+                dgettext("mishka_gervaz", "Archive selected issues?")
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Archive the selected issue?}}\n* {{Archive {$count} selected issues?}}",
+                  count: count
+                )
+            end,
+            tone: :warn,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Archive") end
+          ]
 
         action :unarchive,
           type: :unarchive,
-          confirm: dgettext_noop("mishka_gervaz", "Restore selected?"),
+          confirm: [
+            title: fn
+              nil ->
+                dgettext("mishka_gervaz", "Restore selected issues?")
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Restore the selected issue?}}\n* {{Restore {$count} selected issues?}}",
+                  count: count
+                )
+            end,
+            tone: :info,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Restore") end
+          ],
           visible: :archived
 
         action :permanent_destroy,
           type: :permanent_destroy,
-          confirm: dgettext_noop("mishka_gervaz", "Permanently delete?"),
+          confirm: [
+            title: fn
+              nil ->
+                dgettext(
+                  "mishka_gervaz",
+                  "Permanently delete selected issues? This cannot be undone."
+                )
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Permanently delete the selected issue? This cannot be undone.}}\n* {{Permanently delete {$count} selected issues? This cannot be undone.}}",
+                  count: count
+                )
+            end,
+            tone: :danger,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Delete permanently") end
+          ],
           visible: :archived
       end
 
