@@ -53,6 +53,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.IssueCommentsLive do
   alias MishkaCmsCore.Accounts.Helper
   alias MishkaCmsCore.Accounts.User
   alias MishkaCmsCore.Localized
+  alias MishkaDocument.Resources.Helpers.Question
   require Ash.Query
 
   @comments_per_page 20
@@ -178,7 +179,11 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.IssueCommentsLive do
                   id={"delete-comment-" <> to_string(comment.id)}
                   phx-click="delete_comment"
                   phx-value-comment-id={comment.id}
-                  data-confirm={gettext("Permanently delete this comment?")}
+                  data-confirm={
+                    gettext("Permanently delete the comment “{$comment}”? This cannot be undone.",
+                      comment: Question.short(comment.content)
+                    )
+                  }
                   class="rounded-md p-1 text-[#a8a5a0] transition-colors hover:bg-[#fbeceb] hover:text-[#d5544b]"
                   title={gettext("Delete comment")}
                 >

@@ -34,6 +34,7 @@ defmodule MishkaDocument.Tag do
   alias MishkaCmsCore.Localized
   alias MishkaCmsCore.Runtime.Helpers
   alias MishkaCmsCore.Runtime.Languages
+  alias MishkaDocument.Resources.Helpers.Question
   alias MishkaSlug.Change
 
   @admin_fields [:name, :slug, :language, :language_group_id, :site_id]
@@ -319,18 +320,27 @@ defmodule MishkaDocument.Tag do
         action :delete do
           type :destroy
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Archive this tag?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Archive the tag “{$name}”?",
+              name: Question.short(record.name)
+            )
           end
 
           visible :active
+
+          ui do
+            label fn -> dgettext("mishka_gervaz", "Archive") end
+            icon "hero-archive-box"
+          end
         end
 
         action :unarchive do
           type :unarchive
 
-          confirm fn _record ->
-            dgettext("mishka_gervaz", "Restore this tag?")
+          confirm fn record ->
+            dgettext("mishka_gervaz", "Restore the tag “{$name}”?",
+              name: Question.short(record.name)
+            )
           end
 
           visible :archived
@@ -343,8 +353,12 @@ defmodule MishkaDocument.Tag do
 
         action :permanent_destroy,
           type: :permanent_destroy,
-          confirm: fn _record ->
-            dgettext("mishka_gervaz", "Permanently delete? This cannot be undone.")
+          confirm: fn record ->
+            dgettext(
+              "mishka_gervaz",
+              "Permanently delete the tag “{$name}”? This cannot be undone.",
+              name: Question.short(record.name)
+            )
           end,
           visible: :archived
       end
@@ -356,16 +370,61 @@ defmodule MishkaDocument.Tag do
       bulk_actions do
         action :archive,
           type: :destroy,
-          confirm: dgettext_noop("mishka_gervaz", "Archive selected tags?")
+          confirm: [
+            title: fn
+              nil ->
+                dgettext("mishka_gervaz", "Archive selected tags?")
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Archive the selected tag?}}\n* {{Archive {$count} selected tags?}}",
+                  count: count
+                )
+            end,
+            tone: :warn,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Archive") end
+          ]
 
         action :unarchive,
           type: :unarchive,
-          confirm: dgettext_noop("mishka_gervaz", "Restore selected?"),
+          confirm: [
+            title: fn
+              nil ->
+                dgettext("mishka_gervaz", "Restore selected tags?")
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Restore the selected tag?}}\n* {{Restore {$count} selected tags?}}",
+                  count: count
+                )
+            end,
+            tone: :info,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Restore") end
+          ],
           visible: :archived
 
         action :permanent_destroy,
           type: :permanent_destroy,
-          confirm: dgettext_noop("mishka_gervaz", "Permanently delete selected?"),
+          confirm: [
+            title: fn
+              nil ->
+                dgettext(
+                  "mishka_gervaz",
+                  "Permanently delete selected tags? This cannot be undone."
+                )
+
+              count ->
+                dgettext(
+                  "mishka_gervaz",
+                  ".input {$count :number}\n.match $count\none {{Permanently delete the selected tag? This cannot be undone.}}\n* {{Permanently delete {$count} selected tags? This cannot be undone.}}",
+                  count: count
+                )
+            end,
+            tone: :danger,
+            confirm_label: fn _count -> dgettext("mishka_gervaz", "Delete permanently") end
+          ],
           visible: :archived
       end
 

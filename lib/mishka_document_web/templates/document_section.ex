@@ -186,6 +186,7 @@ defmodule MishkaDocumentWeb.Templates.DocumentSection do
           />
         </div>
       </div>
+      {Gervaz.render_overlays(assigns)}
     </div>
     """
   end
