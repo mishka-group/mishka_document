@@ -156,6 +156,7 @@ defmodule MishkaDocument.WorkspaceFollower do
     end
 
     bypass action_type(:read) do
+      forbid_unless actor_present()
       authorize_if expr(follower_user_id == ^actor(:id))
     end
 
@@ -164,10 +165,12 @@ defmodule MishkaDocument.WorkspaceFollower do
     end
 
     bypass action_type(:update) do
+      forbid_unless actor_present()
       authorize_if expr(follower_user_id == ^actor(:id))
     end
 
     bypass action_type(:destroy) do
+      forbid_unless actor_present()
       authorize_if expr(follower_user_id == ^actor(:id))
     end
 

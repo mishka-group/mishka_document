@@ -126,6 +126,7 @@ defmodule MishkaDocument.SectionBookmark do
     end
 
     bypass action_type(:read) do
+      forbid_unless actor_present()
       authorize_if expr(user_id == ^actor(:id))
     end
 
@@ -134,6 +135,7 @@ defmodule MishkaDocument.SectionBookmark do
     end
 
     bypass action_type(:destroy) do
+      forbid_unless actor_present()
       authorize_if expr(user_id == ^actor(:id))
     end
 
