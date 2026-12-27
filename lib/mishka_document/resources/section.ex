@@ -1605,6 +1605,9 @@ defmodule MishkaDocument.Section do
 
       change MishkaCmsCore.Runtime.Resources.Changes.CanonicalLanguage
 
+      # The seam of `:create`, under the same name: a master's page is asked about too.
+      change {MishkaCmsCore.Runtime.Resources.Changes.PluginBeforeHook, event: :create}
+
       change fn changeset, _context ->
         site_id = Ash.Changeset.get_attribute(changeset, :site_id)
         Ash.Changeset.set_tenant(changeset, site_id)

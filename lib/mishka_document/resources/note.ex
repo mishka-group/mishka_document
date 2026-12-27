@@ -416,6 +416,9 @@ defmodule MishkaDocument.Note do
       primary? true
       accept @admin_fields |> List.delete(:site_id)
 
+      # before/reject seam: a plugin can refuse the note or change it.
+      change MishkaCmsCore.Runtime.Resources.Changes.PluginBeforeHook
+
       validate present([:section_id])
       validate present([:title])
       validate present([:content])
@@ -439,6 +442,9 @@ defmodule MishkaDocument.Note do
     end
 
     create :master_create do
+      # The seam of `:create`, under the same name: a master's note is asked about too.
+      change {MishkaCmsCore.Runtime.Resources.Changes.PluginBeforeHook, event: :create}
+
       validate present([:section_id])
       validate present([:title])
       validate present([:content])

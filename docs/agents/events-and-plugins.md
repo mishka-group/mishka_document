@@ -7,7 +7,7 @@ How Mishka Document asks and tells plugins, and how a new event is added. Every 
 | Part | Where |
 |---|---|
 | after a write, `document:<resource>:after_<action>` and `after_save` | the core's notifier `PluginHook`, listed by every resource but `EventLog` |
-| before a write | the core's change `PluginBeforeHook`, on `:create` of a page |
+| before a write | the core's change `PluginBeforeHook`, on `:create` and `:master_create` of a page and of a note, under one name |
 | before a read | the core's preparation `PluginQueryHook`, on `:public_list` of a page |
 | a page's HTML | the core's calculation `RenderContent` (`:rendered_content` of a page) |
 | a document's card in the admin | `lib/mishka_document_web/admin_actions.ex` |

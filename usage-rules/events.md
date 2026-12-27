@@ -21,7 +21,8 @@ Told once the write is committed; what a plugin answers is not read. The payload
 
 | Event | When | Payload |
 |---|---|---|
-| `document:section:before_create` | a page is created by a site's admin | the changeset; a plugin answers it, changed or with an error, which refuses the page. A plugin that raises refuses nothing |
+| `document:section:before_create` | a page is created, by a site's admin or by a master; a page of a cloned version is not asked about | the changeset; a plugin answers it, changed or with an error, which refuses the page. A plugin that raises refuses nothing |
+| `document:note:before_create` | a note is created, by a site's admin or by a master; a note of a cloned version is not asked about | the changeset, as above |
 | `document:section:query_public_list` | a visitor lists pages | the `Ash.Query`, with `%{actor: …, site_id: …}` as `meta`; a plugin answers it, narrowed or sorted. It runs on every visit: keep it cheap |
 | `document:section:render_content` | a page's text is drawn (`:rendered_content`) | `%{html: …}`; a plugin answers it with other HTML |
 
