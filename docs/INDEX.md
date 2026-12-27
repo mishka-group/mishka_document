@@ -57,4 +57,5 @@ errors, processes, telemetry, testing and performance.
 - [adr/README.md](adr/README.md): the decisions; the template is [adr/adr-template.md](adr/adr-template.md).
 - [artifacts/README.md](artifacts/README.md): illustrated guides; none yet.
 - [handoffs/README.md](handoffs/README.md): how a handoff is written.
+- [handoffs/2026-12-27-clone-in-the-version-form.md](handoffs/2026-12-27-clone-in-the-version-form.md): a version's Clone opens the version form
 - [handoffs/2026-12-27-ask-before-discarding.md](handoffs/2026-12-27-ask-before-discarding.md): a form window asks before it loses what was typed.
