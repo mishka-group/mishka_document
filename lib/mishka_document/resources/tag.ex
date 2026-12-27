@@ -35,6 +35,7 @@ defmodule MishkaDocument.Tag do
   alias MishkaCmsCore.Runtime.Helpers
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaDocument.Resources.Helpers.Question
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaSlug.Change
 
   @admin_fields [:name, :slug, :language, :language_group_id, :site_id]
@@ -310,7 +311,7 @@ defmodule MishkaDocument.Tag do
         action :edit do
           type :edit
           visible :active
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("document-tag-form-modal") end
+          js fn _record -> FormWindow.shown("document-tag-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end

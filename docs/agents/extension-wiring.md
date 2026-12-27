@@ -193,7 +193,8 @@ end
 - In `index.html.heex`:
   - the table is `<.live_component module={MishkaGervaz.Table.Web.Live} resource={…}
     current_user={@current_user} url_state={@url_state} />`;
-  - the form is `MishkaGervaz.Form.Web.Live` inside `<.modal>`.
+  - the form is `<FormWindow.window id={…} resource={…} current_user={@current_user} />`, which asks before it
+    loses what was typed (`MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow`; `<.modal>` asks nothing).
 - Live updates:
   - a master user subscribes to `"<prefix>:<event>"`;
   - a site user subscribes to `"<prefix>:<site_id>:<event>"`;

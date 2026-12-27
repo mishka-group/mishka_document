@@ -31,6 +31,7 @@ defmodule MishkaDocument.Issue do
     authorizers: [Ash.Policy.Authorizer]
 
   alias MishkaDocument.Resources.Helpers.Question
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
 
   require Ash.Query
 
@@ -295,7 +296,7 @@ defmodule MishkaDocument.Issue do
         action :edit do
           type :edit
           visible :active
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("issue-form-modal") end
+          js fn _record -> FormWindow.shown("issue-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end

@@ -17,7 +17,9 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.Index do
   alias MishkaCmsCoreWeb.Live.Admin.Components.ActivityFeed
   alias MishkaCmsCoreWeb.Live.Admin.Components.ExtensionInstallerPanel
   alias MishkaCmsCoreWeb.Live.Admin.Components.KitUpgradePanel
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
   alias MishkaDocument.Resources.Helpers.Question
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaDocumentWeb.Live.Admin.Dashboard.Home.StatsLive
   alias MishkaGervaz.Table.Web.UrlSync
   alias Phoenix.LiveView.AsyncResult
@@ -48,6 +50,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.Index do
       socket
       |> assign(:current_user, current_user)
       |> assign(:page_title, gettext("Document Dashboard"))
+      |> FormWindow.attach()
       |> assign(:master_user?, master_user?)
       |> assign(:workspace_admin?, holds?(current_user, "admin:dashboard:document:workspace"))
       |> assign(:section_admin?, holds?(current_user, "admin:dashboard:document:section"))
@@ -129,15 +132,6 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.Index do
   end
 
   defp subscribe_to_pubsub(socket, _), do: socket
-
-  defp close_form_modal(socket) do
-    js = MishkaCmsCore.CoreComponents.hide_modal("workspace-form-modal")
-
-    push_event(socket, "gervaz:exec-js", %{
-      target: "workspace-form-modal",
-      js: Jason.encode!(js.ops)
-    })
-  end
 
   # The feed's panel and this one are one control: each toggle closes the other on its way in, so the
   # page never stacks two. Both are hidden client-side, a round trip ahead of the server hearing
@@ -277,7 +271,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.Index do
   def handle_info({:form_saved, :create, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal()
+     |> Windows.close("workspace-form-modal")
      |> put_flash(:success, gettext("Workspace created successfully"))}
   end
 
@@ -285,13 +279,13 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Home.Index do
   def handle_info({:form_saved, :update, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal()
+     |> Windows.close("workspace-form-modal")
      |> put_flash(:success, gettext("Workspace updated successfully"))}
   end
 
   @impl true
   def handle_info({:form_cancelled, _resource}, socket) do
-    {:noreply, close_form_modal(socket)}
+    {:noreply, Windows.close(socket, "workspace-form-modal")}
   end
 
   # PubSub: workspace changes

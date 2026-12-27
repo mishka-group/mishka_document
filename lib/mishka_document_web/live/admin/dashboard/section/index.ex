@@ -22,12 +22,15 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
   alias MishkaCmsCore.Accounts.User
   alias MishkaCmsCore.Localized
   alias MishkaCmsCoreWeb.Live.Admin.Components.SearchPicker
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
   alias MishkaCmsCoreWeb.Templates.CardChrome
   alias MishkaCmsCoreWeb.Templates.VersionHistory
   alias MishkaDocumentWeb.AdminActions
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaDocumentWeb.Live.Admin.Dashboard.VersionsModal
   alias MishkaDocumentWeb.Templates.DocumentCard
   alias MishkaDocumentWeb.Templates.DocumentSection
+  alias MishkaGervaz.Resource.Info.Form, as: FormInfo
   alias MishkaGervaz.Table.Web.UrlSync
   alias Phoenix.LiveView.AsyncResult
   require Ash.Query
@@ -85,6 +88,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
     socket =
       socket
       |> assign(:page_title, gettext("Workspace Sections"))
+      |> FormWindow.attach()
       |> assign(:master_user?, master_user?)
       |> assign(:workspace_admin?, workspace_admin?(current_user))
       |> assign(:workspace_version_id, workspace_version_id)
@@ -98,12 +102,11 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
       |> assign(:url_state, nil)
       |> assign(:linked, nil)
       |> assign(:to_open, nil)
-      |> assign(:show_note_form, false)
-      |> assign(:editing_note_id, nil)
-      |> assign(:note_section_id, nil)
       |> assign(:expanded_section_id, nil)
       |> assign(:expanded_section_notes, %{})
       |> assign(:section_notes_loading, %{})
+      |> assign(:editing_note_id, nil)
+      |> assign(:note_section_id, nil)
       |> assign(:section_activity_logs, %{})
       |> assign(:section_activity_logs_loading, %{})
       |> assign(:activity_logs, [])
@@ -187,18 +190,19 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
 
   defp open_form(socket, %MishkaDocument.Section{id: id}) do
     send_update(MishkaGervaz.Form.Web.Live,
-      id: MishkaGervaz.Resource.Info.Form.component_id(MishkaDocument.Section),
-      record_id: id
+      id: FormInfo.component_id(MishkaDocument.Section),
+      record_id: id,
+      reset: true
     )
 
-    VersionsModal.open_modal(socket, "section-form-modal")
+    Windows.open(socket, "section-form-modal")
   end
 
   defp open_form(socket, %MishkaDocument.Note{} = note) do
     socket
-    |> assign(:show_note_form, true)
     |> assign(:editing_note_id, note.id)
     |> assign(:note_section_id, note.section_id)
+    |> Windows.open("note-form-modal")
   end
 
   defp not_found(kind),
@@ -253,9 +257,9 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
   def handle_event("new_note", %{"section-id" => section_id}, socket) do
     {:noreply,
      socket
-     |> assign(:show_note_form, true)
      |> assign(:editing_note_id, nil)
-     |> assign(:note_section_id, section_id)}
+     |> assign(:note_section_id, section_id)
+     |> Windows.open("note-form-modal")}
   end
 
   @impl true
@@ -264,15 +268,6 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
       {:ok, %MishkaDocument.Note{} = note} -> {:noreply, open_form(socket, note)}
       _none -> {:noreply, put_flash(socket, :error, not_found(:note))}
     end
-  end
-
-  @impl true
-  def handle_event("cancel_note_form", _params, socket) do
-    {:noreply,
-     socket
-     |> assign(:show_note_form, false)
-     |> assign(:editing_note_id, nil)
-     |> assign(:note_section_id, nil)}
   end
 
   @impl true
@@ -316,10 +311,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
     socket =
       socket
       |> put_flash(:success, note_saved_message(action))
-      |> assign(:show_note_form, false)
-      |> assign(:editing_note_id, nil)
-      |> assign(:note_section_id, nil)
-      |> close_form_modal("note-form-modal")
+      |> Windows.close("note-form-modal")
 
     socket =
       if socket.assigns.expanded_section_id == section_id && section_id do
@@ -335,7 +327,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
   def handle_info({:form_saved, :create, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal("section-form-modal")
+     |> Windows.close("section-form-modal")
      |> put_flash(:success, gettext("Section created successfully"))}
   end
 
@@ -343,7 +335,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
   def handle_info({:form_saved, :update, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal("section-form-modal")
+     |> Windows.close("section-form-modal")
      |> put_flash(:success, gettext("Section updated successfully"))}
   end
 
@@ -351,24 +343,21 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
   def handle_info({:form_cancelled, MishkaDocument.Note}, socket) do
     {:noreply,
      socket
-     |> assign(:show_note_form, false)
-     |> assign(:editing_note_id, nil)
-     |> assign(:note_section_id, nil)
-     |> close_form_modal("note-form-modal")}
+     |> Windows.close("note-form-modal")}
   end
 
   @impl true
   def handle_info({:form_cancelled, MishkaDocument.Section}, socket) do
-    {:noreply, close_form_modal(socket, "section-form-modal")}
+    {:noreply, Windows.close(socket, "section-form-modal")}
   end
 
   @impl true
   def handle_info({:row_action, "manage_notes", %{"id" => section_id}}, socket) do
     {:noreply,
      socket
-     |> assign(:show_note_form, true)
      |> assign(:editing_note_id, nil)
-     |> assign(:note_section_id, section_id)}
+     |> assign(:note_section_id, section_id)
+     |> Windows.open("note-form-modal")}
   end
 
   @impl true
@@ -601,15 +590,6 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Section.Index do
 
   defp note_saved_message(:create), do: gettext("Note created successfully")
   defp note_saved_message(:update), do: gettext("Note updated successfully")
-
-  defp close_form_modal(socket, modal_id) do
-    js = MishkaCmsCore.CoreComponents.hide_modal(modal_id)
-
-    Phoenix.LiveView.push_event(socket, "gervaz:exec-js", %{
-      target: modal_id,
-      js: Jason.encode!(js.ops)
-    })
-  end
 
   @impl true
   def handle_async(:load_versions, result, socket),

@@ -20,6 +20,7 @@ defmodule MishkaDocument.WorkspaceVersion do
   """
   alias MishkaCmsCore.Accounts.Checks.AccessPermissions
   alias MishkaDocument.Resources.Helpers.Question
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
 
   use Ash.Resource,
     otp_app: :mishka_document,
@@ -323,7 +324,7 @@ defmodule MishkaDocument.WorkspaceVersion do
           visible :active
 
           js fn _record ->
-            MishkaCmsCore.CoreComponents.show_modal("workspace-version-form-modal")
+            FormWindow.shown("workspace-version-form-modal")
           end
 
           ui do

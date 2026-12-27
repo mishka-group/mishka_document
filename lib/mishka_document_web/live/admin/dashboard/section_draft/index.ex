@@ -14,9 +14,11 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.SectionDraft.Index do
   alias MishkaCmsCore.Accounts.Helper
   alias MishkaCmsCore.Accounts.User
   alias MishkaCmsCore.Localized
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
   alias MishkaCmsCoreWeb.Templates.CardChrome
   alias MishkaCmsCoreWeb.Templates.VersionHistory
   alias MishkaDocument.Resources.Helpers.Labels
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaDocumentWeb.Live.Admin.Dashboard.VersionsModal
   alias MishkaDocumentWeb.Templates.DocumentSection
   alias MishkaGervaz.Table.Web.UrlSync
@@ -36,6 +38,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.SectionDraft.Index do
     socket =
       socket
       |> assign(:page_title, gettext("Section Drafts"))
+      |> FormWindow.attach()
       |> assign(:url_state, nil)
       |> assign(:return_to, checked(params)["return_to"])
       |> VersionsModal.assign_defaults()
@@ -83,20 +86,11 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.SectionDraft.Index do
 
   defp subscribe_to_pubsub(socket, _), do: socket
 
-  defp close_form_modal(socket) do
-    js = MishkaCmsCore.CoreComponents.hide_modal("section-draft-form-modal")
-
-    push_event(socket, "gervaz:exec-js", %{
-      target: "section-draft-form-modal",
-      js: Jason.encode!(js.ops)
-    })
-  end
-
   @impl true
   def handle_info({:form_saved, :create, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal()
+     |> Windows.close("section-draft-form-modal")
      |> put_flash(:success, gettext("Section draft created successfully"))}
   end
 
@@ -104,13 +98,13 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.SectionDraft.Index do
   def handle_info({:form_saved, :update, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal()
+     |> Windows.close("section-draft-form-modal")
      |> put_flash(:success, gettext("Section draft updated successfully"))}
   end
 
   @impl true
   def handle_info({:form_cancelled, _resource}, socket) do
-    {:noreply, close_form_modal(socket)}
+    {:noreply, Windows.close(socket, "section-draft-form-modal")}
   end
 
   @impl true

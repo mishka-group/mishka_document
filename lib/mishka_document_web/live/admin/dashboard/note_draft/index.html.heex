@@ -27,14 +27,11 @@ SPDX-License-Identifier: Apache-2.0
     </:subtitle>
   </.header>
 
-  <.modal id="note-draft-form-modal">
-    <.live_component
-      module={MishkaGervaz.Form.Web.Live}
-      id="note_draft_form"
-      resource={MishkaDocument.NoteDraft}
-      current_user={@current_user}
-    />
-  </.modal>
+  <FormWindow.window
+    id="note-draft-form-modal"
+    resource={MishkaDocument.NoteDraft}
+    current_user={@current_user}
+  />
 
   <.modal
     id="note-draft-versions-modal"
@@ -73,11 +70,13 @@ SPDX-License-Identifier: Apache-2.0
       <button
         type="button"
         id="add-note-draft-btn"
-        phx-click={show_form_modal("note-draft-form-modal", MishkaDocument.NoteDraft)}
+        phx-click={Windows.show("note-draft-form-modal", MishkaDocument.NoteDraft)}
         class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-[linear-gradient(140deg,#6d69e6,#4f4bcc)] px-4 text-[12.5px] font-bold text-white shadow-[0_5px_14px_rgba(79,75,204,0.28)] transition-opacity hover:opacity-95"
       >
         <.icon name="hero-plus" class="size-4" /> {gettext("Add Note Draft")}
       </button>
     </:filter_actions>
   </.live_component>
+
+  <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
 </div>

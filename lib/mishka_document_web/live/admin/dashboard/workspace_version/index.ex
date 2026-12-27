@@ -13,7 +13,9 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.WorkspaceVersion.Index do
 
   alias MishkaCmsCore.Accounts.User
   alias MishkaCmsCore.CoreComponents
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
   alias MishkaDocument.WorkspaceVersion
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaGervaz.Table.Web.UrlSync
 
   # The fields the clone form draws, each showing its own errors; any other is shown above them.
@@ -32,6 +34,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.WorkspaceVersion.Index do
     socket =
       socket
       |> assign(:page_title, gettext("Workspace Versions"))
+      |> FormWindow.attach()
       |> assign(:workspace_id, workspace_id)
       |> assign(:workspace, workspace)
       |> assign(:url_state, nil)
@@ -79,20 +82,11 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.WorkspaceVersion.Index do
 
   defp subscribe_to_pubsub(socket, _), do: socket
 
-  defp close_form_modal(socket) do
-    js = MishkaCmsCore.CoreComponents.hide_modal("workspace-version-form-modal")
-
-    push_event(socket, "gervaz:exec-js", %{
-      target: "workspace-version-form-modal",
-      js: Jason.encode!(js.ops)
-    })
-  end
-
   @impl true
   def handle_info({:form_saved, :create, result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal()
+     |> Windows.close("workspace-version-form-modal")
      |> put_flash(:success, created_message(result))}
   end
 
@@ -100,13 +94,13 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.WorkspaceVersion.Index do
   def handle_info({:form_saved, :update, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal()
+     |> Windows.close("workspace-version-form-modal")
      |> put_flash(:success, gettext("Workspace version updated successfully"))}
   end
 
   @impl true
   def handle_info({:form_cancelled, _resource}, socket) do
-    {:noreply, close_form_modal(socket)}
+    {:noreply, Windows.close(socket, "workspace-version-form-modal")}
   end
 
   @impl true

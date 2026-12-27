@@ -160,28 +160,21 @@ SPDX-License-Identifier: Apache-2.0
       <% end %>
     </div>
 
-    <.modal :if={@selected_version_id} id="section-form-modal">
-      <.live_component
-        module={MishkaGervaz.Form.Web.Live}
-        id={MishkaGervaz.Resource.Info.Form.component_id(MishkaDocument.Section)}
-        resource={MishkaDocument.Section}
-        current_user={@current_user}
-        defaults={
-          %{
-            workspace_version_id: @selected_version_id,
-            workspace: @workspace_id,
-            site_id: @workspace && @workspace.site_id
-          }
+    <FormWindow.window
+      :if={@selected_version_id}
+      id="section-form-modal"
+      resource={MishkaDocument.Section}
+      current_user={@current_user}
+      defaults={
+        %{
+          workspace_version_id: @selected_version_id,
+          workspace: @workspace_id,
+          site_id: @workspace && @workspace.site_id
         }
-      />
-    </.modal>
+      }
+    />
 
-    <.modal
-      :if={@show_note_form && @note_section_id}
-      id="note-form-modal"
-      show
-      on_cancel={JS.push("cancel_note_form")}
-    >
+    <FormWindow.frame :if={Windows.open?(assigns, "note-form-modal")} id="note-form-modal">
       <h3 class="mb-3 text-[15px] font-bold text-[#17161a]">
         {if @editing_note_id, do: gettext("Edit Note"), else: gettext("New Note")}
       </h3>
@@ -193,8 +186,9 @@ SPDX-License-Identifier: Apache-2.0
         current_user={@current_user}
         record_id={@editing_note_id}
         defaults={%{section_id: @note_section_id, site_id: @workspace && @workspace.site_id}}
+        notify_dirty
       />
-    </.modal>
+    </FormWindow.frame>
 
     <.modal
       id="section-versions-modal"
@@ -277,7 +271,7 @@ SPDX-License-Identifier: Apache-2.0
         <button
           type="button"
           id="add-section-btn"
-          phx-click={show_form_modal("section-form-modal", MishkaDocument.Section)}
+          phx-click={Windows.show("section-form-modal", MishkaDocument.Section)}
           class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-[linear-gradient(140deg,#6d69e6,#4f4bcc)] px-4 text-[12.5px] font-bold text-white shadow-[0_5px_14px_rgba(79,75,204,0.28)] transition-opacity hover:opacity-95"
         >
           <.icon name="hero-plus" class="size-4" />
@@ -594,5 +588,7 @@ SPDX-License-Identifier: Apache-2.0
         </div>
       </:rail>
     </.live_component>
+
+    <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
   </div>
 </div>

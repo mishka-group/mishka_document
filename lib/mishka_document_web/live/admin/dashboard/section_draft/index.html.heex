@@ -27,14 +27,11 @@ SPDX-License-Identifier: Apache-2.0
     </:subtitle>
   </.header>
 
-  <.modal id="section-draft-form-modal">
-    <.live_component
-      module={MishkaGervaz.Form.Web.Live}
-      id="section_draft_form"
-      resource={MishkaDocument.SectionDraft}
-      current_user={@current_user}
-    />
-  </.modal>
+  <FormWindow.window
+    id="section-draft-form-modal"
+    resource={MishkaDocument.SectionDraft}
+    current_user={@current_user}
+  />
 
   <.modal
     id="section-draft-versions-modal"
@@ -73,11 +70,13 @@ SPDX-License-Identifier: Apache-2.0
       <button
         type="button"
         id="add-section-draft-btn"
-        phx-click={show_form_modal("section-draft-form-modal", MishkaDocument.SectionDraft)}
+        phx-click={Windows.show("section-draft-form-modal", MishkaDocument.SectionDraft)}
         class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-[linear-gradient(140deg,#6d69e6,#4f4bcc)] px-4 text-[12.5px] font-bold text-white shadow-[0_5px_14px_rgba(79,75,204,0.28)] transition-opacity hover:opacity-95"
       >
         <.icon name="hero-plus" class="size-4" /> {gettext("Add Section Draft")}
       </button>
     </:filter_actions>
   </.live_component>
+
+  <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
 </div>

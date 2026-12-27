@@ -34,7 +34,7 @@ SPDX-License-Identifier: Apache-2.0
       <button
         type="button"
         id="add-issue-btn"
-        phx-click={show_form_modal("issue-form-modal", MishkaDocument.Issue)}
+        phx-click={Windows.show("issue-form-modal", MishkaDocument.Issue)}
         class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-[linear-gradient(140deg,#6d69e6,#4f4bcc)] px-[17px] text-[12.5px] font-bold text-white shadow-[0_5px_14px_rgba(79,75,204,0.28)] transition-opacity hover:opacity-95"
       >
         <.icon name="hero-plus" class="size-4" /> {gettext("Add Issue")}
@@ -50,20 +50,15 @@ SPDX-License-Identifier: Apache-2.0
       url_state={@url_state}
     />
 
-    <.modal id="issue-form-modal">
-      <.live_component
-        module={MishkaGervaz.Form.Web.Live}
-        id="issue_form"
-        resource={MishkaDocument.Issue}
-        current_user={@current_user}
-      />
-    </.modal>
+    <FormWindow.window
+      id="issue-form-modal"
+      resource={MishkaDocument.Issue}
+      current_user={@current_user}
+    />
 
-    <.modal
-      :if={@show_comment_form && @comment_form_issue}
+    <FormWindow.frame
+      :if={Windows.open?(assigns, "issue-comment-form-modal")}
       id="issue-comment-form-modal"
-      show
-      on_cancel={JS.push("cancel_comment_form")}
     >
       <h3 class="mb-3 text-[15px] font-bold text-[#17161a]">
         {if @editing_comment_id, do: gettext("Edit Comment"), else: gettext("Add Comment")}
@@ -76,7 +71,10 @@ SPDX-License-Identifier: Apache-2.0
         current_user={@current_user}
         record_id={@editing_comment_id}
         defaults={%{issue_id: @comment_form_issue.id, site_id: @comment_form_issue.site_id}}
+        notify_dirty
       />
-    </.modal>
+    </FormWindow.frame>
+
+    <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
   </div>
 </div>

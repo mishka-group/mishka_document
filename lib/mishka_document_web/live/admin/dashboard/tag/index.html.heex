@@ -19,14 +19,11 @@ SPDX-License-Identifier: Apache-2.0
     <:subtitle>{gettext("Manage tags for organizing documentation sections.")}</:subtitle>
   </.header>
 
-  <.modal id="document-tag-form-modal">
-    <.live_component
-      module={MishkaGervaz.Form.Web.Live}
-      id="tag_form"
-      resource={MishkaDocument.Tag}
-      current_user={@current_user}
-    />
-  </.modal>
+  <FormWindow.window
+    id="document-tag-form-modal"
+    resource={MishkaDocument.Tag}
+    current_user={@current_user}
+  />
 
   <.live_component
     :if={@url_state}
@@ -40,11 +37,13 @@ SPDX-License-Identifier: Apache-2.0
       <button
         type="button"
         id="add-document-tag-btn"
-        phx-click={show_form_modal("document-tag-form-modal", MishkaDocument.Tag)}
+        phx-click={Windows.show("document-tag-form-modal", MishkaDocument.Tag)}
         class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-[linear-gradient(140deg,#6d69e6,#4f4bcc)] px-4 text-[12.5px] font-bold text-white shadow-[0_5px_14px_rgba(79,75,204,0.28)] transition-opacity hover:opacity-95"
       >
         <.icon name="hero-plus" class="size-4" /> {gettext("Add Tag")}
       </button>
     </:filter_actions>
   </.live_component>
+
+  <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
 </div>

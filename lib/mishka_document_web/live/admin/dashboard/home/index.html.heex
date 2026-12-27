@@ -66,7 +66,7 @@ SPDX-License-Identifier: Apache-2.0
           :if={@workspace_admin?}
           type="button"
           id="add-workspace-btn"
-          phx-click={show_form_modal("workspace-form-modal", MishkaDocument.Workspace)}
+          phx-click={Windows.show("workspace-form-modal", MishkaDocument.Workspace)}
           class="flex h-10 items-center gap-2 rounded-[11px] bg-[linear-gradient(140deg,#6d69e6,#4f4bcc)] px-[18px] text-[13px] font-semibold text-white shadow-[0_5px_14px_rgba(79,75,204,0.3)] transition-opacity hover:opacity-95"
         >
           <.icon name="hero-plus" class="size-[15px]" /> {gettext("Add Workspace")}
@@ -87,14 +87,12 @@ SPDX-License-Identifier: Apache-2.0
     />
 
     <%!-- MishkaGervaz Form Modal. Writing a workspace is the workspace area's. --%>
-    <.modal :if={@workspace_admin?} id="workspace-form-modal">
-      <.live_component
-        module={MishkaGervaz.Form.Web.Live}
-        id="workspace_form"
-        resource={MishkaDocument.Workspace}
-        current_user={@current_user}
-      />
-    </.modal>
+    <FormWindow.window
+      :if={@workspace_admin?}
+      id="workspace-form-modal"
+      resource={MishkaDocument.Workspace}
+      current_user={@current_user}
+    />
 
     <%!-- The figures across the top, read as the admin after the page is drawn. --%>
     <.live_component module={StatsLive} id="document-stats" current_user={@current_user} />
@@ -392,5 +390,7 @@ SPDX-License-Identifier: Apache-2.0
         </:before_table>
       </.live_component>
     </div>
+
+    <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
   </div>
 </div>

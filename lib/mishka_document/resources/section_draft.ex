@@ -48,6 +48,7 @@ defmodule MishkaDocument.SectionDraft do
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaDocument.Resources.Helpers.Labels
   alias MishkaDocument.Resources.Helpers.Question
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaSlug.Change
 
   @admin_fields [
@@ -583,7 +584,7 @@ defmodule MishkaDocument.SectionDraft do
         action :edit do
           type :edit
           visible :active
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("section-draft-form-modal") end
+          js fn _record -> FormWindow.shown("section-draft-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end
