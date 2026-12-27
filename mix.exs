@@ -81,9 +81,9 @@ defmodule MishkaDocument.MixProject do
       {:ash_paper_trail, "~> 0.8"},
       {:ash_archival, "~> 2.0"},
       {:ash_postgres, "~> 2.16"},
-      {:ash_json_api, "~> 1.8"},
+      {:ash_json_api, "~> 1.9"},
       {:ash_phoenix, "~> 2.3"},
-      {:ash, "~> 3.42"},
+      {:ash, "~> 3.43"},
       {:html_sanitize_ex, "~> 1.5"},
       {:makeup, "~> 1.2"},
       {:makeup_elixir, "~> 1.0"},
@@ -100,7 +100,6 @@ defmodule MishkaDocument.MixProject do
       mishka_dep(:mishka_installer, "~> 0.1.19"),
       mishka_dep(:mishka_slug, "~> 0.0.5"),
       {:igniter, "~> 0.9", only: [:dev, :test]},
-      # TODO: raise to ~> 4.0 after ash_authentication allows bcrypt_elixir ~> 4.0
       {:bcrypt_elixir, "~> 3.3"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.20", only: [:dev, :test], runtime: false},
@@ -130,7 +129,7 @@ defmodule MishkaDocument.MixProject do
     end
   end
 
-  defp aliases() do
+  defp aliases do
     [
       test: ["ash.setup --quiet", "test"],
       setup: "ash.setup",
