@@ -9,6 +9,8 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.Index do
   on_mount MishkaCmsCore.Accounts.AdminSite
 
   alias MishkaCmsCore.Accounts.User
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaGervaz.Table.Web.UrlSync
   require Ash.Query
 
@@ -20,9 +22,9 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.Index do
     socket =
       socket
       |> assign(:page_title, gettext("Issues Management"))
+      |> FormWindow.attach()
       |> assign(:master_user?, master_user?)
       |> assign(:url_state, nil)
-      |> assign(:show_comment_form, false)
       |> assign(:editing_comment_id, nil)
       |> assign(:comment_form_issue, nil)
       |> subscribe_when_connected(current_user)
@@ -63,23 +65,14 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.Index do
   defp subscribe_to_pubsub(socket, _), do: socket
 
   @impl true
-  def handle_event("cancel_comment_form", _params, socket) do
-    {:noreply,
-     socket
-     |> assign(:show_comment_form, false)
-     |> assign(:editing_comment_id, nil)
-     |> assign(:comment_form_issue, nil)}
-  end
-
-  @impl true
   def handle_event("add_comment", %{"issue-id" => issue_id}, socket) do
     case get_issue(socket.assigns.current_user, issue_id) do
       {:ok, issue} when not is_nil(issue) ->
         {:noreply,
          socket
-         |> assign(:show_comment_form, true)
          |> assign(:editing_comment_id, nil)
-         |> assign(:comment_form_issue, issue)}
+         |> assign(:comment_form_issue, issue)
+         |> Windows.open("issue-comment-form-modal")}
 
       _ ->
         {:noreply, put_flash(socket, :error, gettext("Issue not found"))}
@@ -94,9 +87,9 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.Index do
          :ok <- editable_comment(current_user, comment_id) do
       {:noreply,
        socket
-       |> assign(:show_comment_form, true)
        |> assign(:editing_comment_id, comment_id)
-       |> assign(:comment_form_issue, issue)}
+       |> assign(:comment_form_issue, issue)
+       |> Windows.open("issue-comment-form-modal")}
     else
       {:refused, message} ->
         {:noreply, put_flash(socket, :error, message)}
@@ -160,17 +153,14 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.Index do
     {:noreply,
      socket
      |> put_flash(:success, comment_saved_message(action))
-     |> assign(:show_comment_form, false)
-     |> assign(:editing_comment_id, nil)
-     |> assign(:comment_form_issue, nil)
-     |> close_form_modal("issue-comment-form-modal")}
+     |> Windows.close("issue-comment-form-modal")}
   end
 
   @impl true
   def handle_info({:form_saved, :create, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal("issue-form-modal")
+     |> Windows.close("issue-form-modal")
      |> put_flash(:success, gettext("Issue created successfully"))}
   end
 
@@ -178,7 +168,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.Index do
   def handle_info({:form_saved, :update, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal("issue-form-modal")
+     |> Windows.close("issue-form-modal")
      |> put_flash(:success, gettext("Issue updated successfully"))}
   end
 
@@ -186,15 +176,12 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.Index do
   def handle_info({:form_cancelled, MishkaDocument.IssueComment}, socket) do
     {:noreply,
      socket
-     |> assign(:show_comment_form, false)
-     |> assign(:editing_comment_id, nil)
-     |> assign(:comment_form_issue, nil)
-     |> close_form_modal("issue-comment-form-modal")}
+     |> Windows.close("issue-comment-form-modal")}
   end
 
   @impl true
   def handle_info({:form_cancelled, MishkaDocument.Issue}, socket) do
-    {:noreply, close_form_modal(socket, "issue-form-modal")}
+    {:noreply, Windows.close(socket, "issue-form-modal")}
   end
 
   @impl true
@@ -278,15 +265,6 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Issue.Index do
 
   defp comment_saved_message(:create), do: gettext("Comment created successfully")
   defp comment_saved_message(:update), do: gettext("Comment updated successfully")
-
-  defp close_form_modal(socket, modal_id) do
-    js = MishkaCmsCore.CoreComponents.hide_modal(modal_id)
-
-    Phoenix.LiveView.push_event(socket, "gervaz:exec-js", %{
-      target: modal_id,
-      js: Jason.encode!(js.ops)
-    })
-  end
 
   defp get_issue(%User{site_id: nil} = user, id) do
     Ash.get(MishkaDocument.Issue, id, action: :master_get, actor: user)

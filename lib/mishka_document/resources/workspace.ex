@@ -43,6 +43,7 @@ defmodule MishkaDocument.Workspace do
   alias MishkaCmsCore.Runtime.Languages
   alias MishkaDocument.Resources.Helpers.Labels
   alias MishkaDocument.Resources.Helpers.Question
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaSlug.Change
 
   @admin_fields [
@@ -581,7 +582,7 @@ defmodule MishkaDocument.Workspace do
             )
           end
 
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("workspace-form-modal") end
+          js fn _record -> FormWindow.shown("workspace-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end

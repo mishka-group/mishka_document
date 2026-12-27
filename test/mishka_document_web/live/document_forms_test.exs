@@ -188,7 +188,7 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
       add_note(view, ctx.section)
       assert has_element?(view, picker(form, :site_id))
 
-      render_hook(view, "cancel_note_form", %{})
+      view |> element("#note-form-modal-close") |> render_click()
 
       view
       |> element(~s(button[phx-click="expand_row"][phx-value-id="#{ctx.section.id}"]))
@@ -227,7 +227,7 @@ defmodule MishkaDocumentWeb.Test.DocumentFormsTest do
       render_async(view, @await)
       assert has_element?(view, picker(form, :site_id))
 
-      render_hook(view, "cancel_comment_form", %{})
+      view |> element("#issue-comment-form-modal-close") |> render_click()
       view |> element("#edit-comment-#{comment.id}") |> render_click()
       render_async(view, @await)
 

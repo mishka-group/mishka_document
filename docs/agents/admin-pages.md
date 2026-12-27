@@ -216,6 +216,7 @@ the core, not here. Until it can go there, write it in the page's own parts modu
 | Parts another extension adds | `MishkaCmsCoreWeb.Live.Admin.PageParts`, `MishkaCmsCore.Test.PagePartsCase` |
 | Record page frame, tabs in the address, not here | `MishkaCmsCoreWeb.Live.Admin.RecordPage` |
 | A block that reads by itself, with "Try again" | `MishkaCmsCoreWeb.Live.Admin.Panel` |
+| The window of a list page's form, and the question on the way off the page | `MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow` |
 | Window, drawer, discard guard | `MishkaCmsCoreWeb.Live.Admin.Windows` (`drawer/1`, `open(socket, id, :drawer)`) |
 | Confirm, a reason, a word to type | `MishkaCmsCoreWeb.Live.Admin.Ask` (`reason:`, `answer:`) |
 | Address names, picked rows | `UrlNames`, `Picked` (same folder) |

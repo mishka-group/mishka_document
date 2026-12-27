@@ -9,6 +9,8 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Tag.Index do
   on_mount MishkaCmsCore.Accounts.AdminSite
 
   alias MishkaCmsCore.Accounts.User
+  alias MishkaCmsCoreWeb.Live.Admin.Windows
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
   alias MishkaGervaz.Table.Web.UrlSync
 
   @impl true
@@ -18,6 +20,7 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Tag.Index do
     socket =
       socket
       |> assign(:page_title, gettext("Document Tags"))
+      |> FormWindow.attach()
       |> assign(:url_state, nil)
       |> subscribe_when_connected(current_user)
 
@@ -50,20 +53,11 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Tag.Index do
 
   defp subscribe_to_pubsub(socket, _), do: socket
 
-  defp close_form_modal(socket) do
-    js = MishkaCmsCore.CoreComponents.hide_modal("document-tag-form-modal")
-
-    push_event(socket, "gervaz:exec-js", %{
-      target: "document-tag-form-modal",
-      js: Jason.encode!(js.ops)
-    })
-  end
-
   @impl true
   def handle_info({:form_saved, :create, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal()
+     |> Windows.close("document-tag-form-modal")
      |> put_flash(:success, gettext("Tag created successfully"))}
   end
 
@@ -71,13 +65,13 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.Tag.Index do
   def handle_info({:form_saved, :update, _result}, socket) do
     {:noreply,
      socket
-     |> close_form_modal()
+     |> Windows.close("document-tag-form-modal")
      |> put_flash(:success, gettext("Tag updated successfully"))}
   end
 
   @impl true
   def handle_info({:form_cancelled, _resource}, socket) do
-    {:noreply, close_form_modal(socket)}
+    {:noreply, Windows.close(socket, "document-tag-form-modal")}
   end
 
   @impl true

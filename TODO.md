@@ -11,3 +11,5 @@ line and every mention of the gap in the commit that fixes it.
 - [ ] One `defstruct` stands outside guarded_struct (hard rule 13): `lib/mishka_document/page_source.ex`.
 - [ ] The event log counts a day in UTC, not in the site's time zone (`MishkaDocument.Resources.Helpers.DayMarks`): the core's `MishkaCmsCore.Runtime.TimeZones` has the day of a moment from core 0.0.11 on ([core#255](https://github.com/mishka-group/mishka_cms_core/issues/255)).
 - [ ] bcrypt_elixir (`mix.exs`): raise to ~> 4.0 after ash_authentication allows bcrypt_elixir ~> 4.0
+- [ ] `MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow` answers a held link itself: take `MishkaCmsCoreWeb.Live.Admin.Leave` once a `mishka_cms_core` with it is on Hex, and drop `leaving/3`, `decided/2` and the guard.
+- [ ] The window that clones a version, a form written by hand, closes with what was typed and asks nothing.

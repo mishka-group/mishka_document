@@ -25,15 +25,12 @@ SPDX-License-Identifier: Apache-2.0
     </:subtitle>
   </.header>
 
-  <.modal id="workspace-version-form-modal">
-    <.live_component
-      module={MishkaGervaz.Form.Web.Live}
-      id="workspace_version_form"
-      resource={MishkaDocument.WorkspaceVersion}
-      current_user={@current_user}
-      defaults={%{workspace_id: @workspace_id, site_id: @workspace && @workspace.site_id}}
-    />
-  </.modal>
+  <FormWindow.window
+    id="workspace-version-form-modal"
+    resource={MishkaDocument.WorkspaceVersion}
+    current_user={@current_user}
+    defaults={%{workspace_id: @workspace_id, site_id: @workspace && @workspace.site_id}}
+  />
 
   <.modal
     :if={@clone_source}
@@ -140,13 +137,13 @@ SPDX-License-Identifier: Apache-2.0
       <button
         type="button"
         id="add-workspace-version-btn"
-        phx-click={
-          show_form_modal("workspace-version-form-modal", MishkaDocument.WorkspaceVersion)
-        }
+        phx-click={Windows.show("workspace-version-form-modal", MishkaDocument.WorkspaceVersion)}
         class="inline-flex h-[42px] items-center gap-2 rounded-xl bg-[linear-gradient(140deg,#6d69e6,#4f4bcc)] px-4 text-[12.5px] font-bold text-white shadow-[0_5px_14px_rgba(79,75,204,0.28)] transition-opacity hover:opacity-95"
       >
         <.icon name="hero-plus" class="size-4" /> {gettext("Add Version")}
       </button>
     </:filter_actions>
   </.live_component>
+
+  <FormWindow.question question={@question} changed?={Windows.dirty?(assigns)} />
 </div>

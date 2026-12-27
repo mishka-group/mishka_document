@@ -51,6 +51,7 @@ defmodule MishkaDocument.NoteDraft do
   alias MishkaCmsCore.Localized
   alias MishkaDocument.Resources.Helpers.Labels
   alias MishkaDocument.Resources.Helpers.Question
+  alias MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow
 
   @applied_states %{
     applied: %{label: gettext_noop("Applied"), class: "bg-[#e6f6ee] text-[#177a53]"},
@@ -590,7 +591,7 @@ defmodule MishkaDocument.NoteDraft do
         action :edit do
           type :edit
           visible :active
-          js fn _record -> MishkaCmsCore.CoreComponents.show_modal("note-draft-form-modal") end
+          js fn _record -> FormWindow.shown("note-draft-form-modal") end
 
           ui do
             label fn -> dgettext("mishka_gervaz", "Edit") end
