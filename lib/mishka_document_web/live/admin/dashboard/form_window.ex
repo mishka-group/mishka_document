@@ -57,9 +57,12 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow do
     |> attach_hook(:document_form_window, :handle_info, &decided/2)
   end
 
-  @doc "What a row's button runs to show the window `id`: the row's own event fills the form."
-  @spec shown(JS.t(), String.t()) :: JS.t()
-  def shown(js \\ %JS{}, id), do: js |> Windows.opened(id) |> Tailwind.show_window(id)
+  @doc """
+  The `Phoenix.LiveView.JS` a row's button runs to show the window `id`: the row's own event fills
+  the form.
+  """
+  @spec shown(String.t()) :: struct()
+  def shown(id), do: id |> Windows.opened() |> Tailwind.show_window(id)
 
   attr :id, :string, required: true
   attr :resource, :atom, required: true
