@@ -6,6 +6,7 @@
 - A signed-out caller is refused a reader's own bookmarks and follows in every read, change and removal, as before ash 3.43 (`forbid_unless actor_present()`)
 - Every dependency is on its newest Hex release (ash 3.43.0 and ash_json_api 1.9.0, with their safety fixes; plug 1.21.0, which keeps uploaded files from other local users, CVE-2026-155471; localize 1.16.1, sourceror 1.13.2, swoosh 1.32.0)
 - The box that asks before a record is archived, restored or deleted for good says which one, by what its row shows: a workspace and a tag by name, a section, an issue and a draft by title, a version by its number, a comment of an issue by its first words. A box for the rows picked says how many they are, in the question window the core's tables use, so a test that presses such a button answers it too. The button that archives says "Archive", with the box icon, on every table, and the one that deletes for good "Delete permanently"
+- A new page and a new note are asked about whoever makes them: `Section` `:master_create` fires `document:section:before_create`, as `:create` does, and a note's two create actions fire `document:note:before_create`, so a plugin or a workflow can refuse or change it. A master's takes the `mishka_cms_core` after 0.0.11-alpha.2. The pages and notes of a cloned version are not asked about
 
 # Changelog for MishkaDocument 0.0.7
 
