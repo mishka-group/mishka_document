@@ -333,7 +333,7 @@ defmodule MishkaDocument.WorkspaceVersion do
         end
 
         # Sends `{:row_action, "clone", %{"id" => id}}` to the versions screen, which opens its
-        # clone form — `MishkaDocumentWeb.Live.Admin.Dashboard.WorkspaceVersion.Index`.
+        # form with "Clone from" chosen — `MishkaDocumentWeb.Live.Admin.Dashboard.WorkspaceVersion.Index`.
         action :clone do
           type :event
           event "clone"

@@ -245,6 +245,25 @@ defmodule MishkaDocumentWeb.Test.FormWindowsTest do
     assert typed(view, Tag, "name") == "Saved"
   end
 
+  test "a version's Clone asks, though nothing typed on it asks nothing", ctx do
+    clone = ~s(button[phx-value-event="clone"][phx-value-values*="#{ctx.version.id}"])
+    window = "workspace-version-form-modal"
+    path = at("/workspace-version/:workspace", ctx)
+
+    view = ctx |> visit(path) |> press(clone) |> press(close_button(window))
+    refute has_element?(view, @question)
+    assert_hides(view, window)
+
+    view |> press(clone) |> type(WorkspaceVersion, "version_name", "Half typed") |> escape(window)
+    assert has_element?(view, @question, "Discard your changes?")
+    refute_hides(view, window)
+
+    view |> element(@question) |> render_submit()
+    assert_hides(view, window)
+    press(view, clone)
+    assert typed(view, WorkspaceVersion, "version_name") == ""
+  end
+
   test "the window of a section's note asks, and is gone after Discard", ctx do
     add =
       ~s(button[phx-click="custom_event"][phx-value-event="manage_notes"][phx-value-values*="#{ctx.section.id}"])
