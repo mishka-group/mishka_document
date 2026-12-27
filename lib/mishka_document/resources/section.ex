@@ -1451,6 +1451,8 @@ defmodule MishkaDocument.Section do
         ui_adapter MishkaCmsCoreWeb.UIAdapters.Admin
       end
 
+      events MishkaDocumentWeb.Live.Admin.Dashboard.CancelAsks
+
       hooks do
         # While a section is added, its slug follows the title until the author types one.
         on_validate fn params, state ->

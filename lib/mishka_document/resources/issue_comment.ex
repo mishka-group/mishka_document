@@ -197,6 +197,8 @@ defmodule MishkaDocument.IssueComment do
         end
       end
 
+      events MishkaDocumentWeb.Live.Admin.Dashboard.CancelAsks
+
       hooks do
         on_cancel fn state -> state end
       end

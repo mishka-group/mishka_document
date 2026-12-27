@@ -194,7 +194,8 @@ end
   - the table is `<.live_component module={MishkaGervaz.Table.Web.Live} resource={…}
     current_user={@current_user} url_state={@url_state} />`;
   - the form is `<FormWindow.window id={…} resource={…} current_user={@current_user} />`, which asks before it
-    loses what was typed (`MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow`; `<.modal>` asks nothing).
+    loses what was typed (`MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow`; `<.modal>` asks nothing). Its own
+    Cancel asks when the resource's `form` has `events MishkaDocumentWeb.Live.Admin.Dashboard.CancelAsks`.
 - Live updates:
   - a master user subscribes to `"<prefix>:<event>"`;
   - a site user subscribes to `"<prefix>:<site_id>:<event>"`;

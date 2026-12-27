@@ -352,6 +352,8 @@ defmodule MishkaDocument.Note do
         ui_adapter MishkaCmsCoreWeb.UIAdapters.Admin
       end
 
+      events MishkaDocumentWeb.Live.Admin.Dashboard.CancelAsks
+
       hooks do
         on_cancel fn state -> state end
       end

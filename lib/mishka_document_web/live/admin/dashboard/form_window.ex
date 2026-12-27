@@ -5,8 +5,9 @@
 defmodule MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow do
   @moduledoc """
   The window a dashboard list page keeps its add and edit form in. It stays open until Cancel, its
-  close button or Escape, and "Discard your changes?" is asked before what was typed or chosen in it
-  is lost.
+  close button or Escape, and each of them asks "Discard your changes?" before what was typed or
+  chosen in it is lost. A form's own Cancel asks when its resource names
+  `MishkaDocumentWeb.Live.Admin.Dashboard.CancelAsks` for the form's `events`.
 
   The window is gervaz's, and what counts as a change and the question are the core's
   (`MishkaCmsCoreWeb.Live.Admin.Windows`). This module is the one drawing of it the document's pages
@@ -37,7 +38,8 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow do
       push_event: 3,
       push_navigate: 2,
       push_patch: 2,
-      redirect: 2
+      redirect: 2,
+      send_update: 2
     ]
 
   alias MishkaCmsCoreWeb.Live.Admin.{Ask, Windows}
@@ -148,6 +150,18 @@ defmodule MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow do
       false ->
         {:halt, go(socket, to, params)}
     end
+  end
+
+  # Discard does what the form's Cancel does: the form starts over, and the page closes its window.
+  defp decided({:document_cancel_form, id, resource}, socket) do
+    body = gettext("What you typed in this window is lost.")
+
+    {:halt,
+     Ask.discard(socket, body, fn socket ->
+       send_update(MishkaGervaz.Form.Web.Live, id: id, record_id: nil, reset: true)
+       send(self(), {:form_cancelled, resource})
+       socket
+     end)}
   end
 
   defp decided(_message, socket), do: {:cont, socket}
