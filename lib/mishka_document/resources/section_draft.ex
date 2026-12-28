@@ -1162,6 +1162,8 @@ defmodule MishkaDocument.SectionDraft do
         ui_adapter MishkaCmsCoreWeb.UIAdapters.Admin
       end
 
+      events MishkaDocumentWeb.Live.Admin.Dashboard.CancelAsks
+
       hooks do
         # While a draft is added, its slug follows the title until the author types one.
         on_validate fn params, state ->

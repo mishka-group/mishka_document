@@ -9,6 +9,7 @@
 - A new page and a new note are asked about whoever makes them: `Section` `:master_create` fires `document:section:before_create`, as `:create` does, and a note's two create actions fire `document:note:before_create`, so a plugin or a workflow can refuse or change it. A master's takes the `mishka_cms_core` after 0.0.11-alpha.2. The pages and notes of a cloned version are not asked about
 - The add and edit window of a workspace, version, section, note, section draft, note draft, tag, issue and issue comment asks "Discard your changes?" before typed words or a chosen picture are lost: its close button, Escape and a press beside it ask, and so do a link of the menu, the browser's Back and a closed tab. With nothing typed it closes at once, and after Discard the form opens empty, or on the saved record (`MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow`, over core's `Windows`)
 - A version's Clone opens the window of a new version with "Clone from" chosen and the status Draft, in place of a small window of its own, so it asks "Discard your changes?" as every form window does, and the status, the latest mark and the date can be set while cloning. Add Version starts with none of it
+- A form's own Cancel asks "Discard your changes?" too, once something is typed or chosen in its window, as the close button and Escape do; with nothing new it closes at once. A resource's form asks by naming `MishkaDocumentWeb.Live.Admin.Dashboard.CancelAsks` for its `events`
 
 # Changelog for MishkaDocument 0.0.7
 

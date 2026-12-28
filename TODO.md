@@ -12,3 +12,4 @@ line and every mention of the gap in the commit that fixes it.
 - [ ] The event log counts a day in UTC, not in the site's time zone (`MishkaDocument.Resources.Helpers.DayMarks`): the core's `MishkaCmsCore.Runtime.TimeZones` has the day of a moment from core 0.0.11 on ([core#255](https://github.com/mishka-group/mishka_cms_core/issues/255)).
 - [ ] bcrypt_elixir (`mix.exs`): raise to ~> 4.0 after ash_authentication allows bcrypt_elixir ~> 4.0
 - [ ] `MishkaDocumentWeb.Live.Admin.Dashboard.FormWindow` answers a held link itself: take `MishkaCmsCoreWeb.Live.Admin.Leave` once a `mishka_cms_core` with it is on Hex, and drop `leaving/3`, `decided/2` and the guard.
+- [ ] `MishkaDocumentWeb.Live.Admin.Dashboard.CancelAsks` is there for the released mishka_cms_core: name `MishkaCmsCoreWeb.Live.Admin.CancelAsks` in every form once a release has it, and drop this one with its clause in `FormWindow`
